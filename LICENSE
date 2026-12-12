@@ -1,0 +1,12 @@
+Thorch documentation license
+============================
+
+Unless a file says otherwise, documentation, site configuration, templates,
+and original assets in this repository are licensed under the GNU General
+Public License version 2 or later:
+
+SPDX-License-Identifier: GPL-2.0-or-later
+
+Third-party project names, hardware vendor names, and trademarks (including
+AYN, Arch Linux ARM, ROCKNIX, Valve, Steam, KDE, FEX-Emu, Cloudflare) belong
+to their respective owners and are used strictly for identification.

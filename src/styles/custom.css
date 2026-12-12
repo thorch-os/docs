@@ -1,0 +1,131 @@
+/* Thorch Slate Dark & Paper Light palette aligned with thorch-themectl */
+
+:root {
+  --sl-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  /* Thorch Slate Dark (default dark mode) */
+  --sl-color-white: #f2f5f9;
+  --sl-color-gray-1: #dce3ec;
+  --sl-color-gray-2: #bac4d2;
+  --sl-color-gray-3: #9aa4b2;
+  --sl-color-gray-4: #4c5666;
+  --sl-color-gray-5: #242b35;
+  --sl-color-gray-6: #1b2028;
+  --sl-color-black: #13161b;
+
+  /* Thorch Cobalt accent (#4C82FB) */
+  --sl-color-accent-low: #172442;
+  --sl-color-accent: #4c82fb;
+  --sl-color-accent-high: #a0c0fe;
+
+  --thorch-aurora: #12b59a;
+  --thorch-cobalt: #4c82fb;
+  --thorch-surface-glow: radial-gradient(
+    ellipse 70% 50% at 50% -10%,
+    rgba(76, 130, 251, 0.2),
+    rgba(18, 181, 154, 0.06) 55%,
+    transparent 80%
+  );
+}
+
+:root[data-theme='light'] {
+  /* Thorch Paper Light */
+  --sl-color-white: #141921;
+  --sl-color-gray-1: #252e3b;
+  --sl-color-gray-2: #4a5568;
+  --sl-color-gray-3: #5a6577;
+  --sl-color-gray-4: #98a2b3;
+  --sl-color-gray-5: #d5dee9;
+  --sl-color-gray-6: #e8edf4;
+  --sl-color-gray-7: #f2f5f9;
+  --sl-color-black: #ffffff;
+
+  --sl-color-accent-low: #dbeafe;
+  --sl-color-accent: #3068e6;
+  --sl-color-accent-high: #1d4ed8;
+
+  --thorch-surface-glow: radial-gradient(
+    ellipse 70% 50% at 50% -10%,
+    rgba(76, 130, 251, 0.14),
+    rgba(18, 181, 154, 0.05) 55%,
+    transparent 80%
+  );
+}
+
+/* Subtle top ambient glow on the landing splash page */
+[data-has-hero] .page {
+  background-image: var(--thorch-surface-glow);
+  background-repeat: no-repeat;
+}
+
+.hero {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.hero h1 {
+  letter-spacing: -0.025em;
+}
+
+.hero .tagline {
+  max-width: 52ch;
+}
+
+/* Polish Starlight cards for Slate Dark / Paper Light */
+.card {
+  border-radius: 0.85rem;
+  border-color: var(--sl-color-gray-5);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.card:hover {
+  border-color: var(--sl-color-accent);
+}
+
+/* Status pills for hardware support matrices */
+.thorch-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.125rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.thorch-badge--ok {
+  background: rgba(18, 181, 154, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(18, 181, 154, 0.35);
+}
+
+:root[data-theme='light'] .thorch-badge--ok {
+  color: #047857;
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.thorch-badge--warn {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+:root[data-theme='light'] .thorch-badge--warn {
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+/* Compact, readable tables */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+}
+
+.sl-markdown-content th,
+.sl-markdown-content td {
+  vertical-align: top;
+}

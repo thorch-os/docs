@@ -1,0 +1,86 @@
+---
+title: OpenABL Bootloader
+description: Install, verify, update, and safely back up OpenABL v1.3 on the AYN Thor.
+---
+
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+
+Thorch boots directly from EFI-stub Boot Loader Specification (BLS) entries managed by **OpenABL `v1.3`**. No GRUB chainloading is required.
+
+:::danger[Always Back Up Stock ABL First]
+Flashing `abl_a` and `abl_b` modifies your device's Android Bootloader slots. Always back up your stock `abl_a.img` and `abl_b.img` **and copy those backups off the device** before flashing OpenABL or repartitioning UFS storage.
+:::
+
+## Boot Partition Layout (`THORCH`, FAT32)
+
+`thorch-bls-deploy` generates and `thorch-check-boot` validates the following files on `/boot`:
+
+- `/Image` — EFI-stub Linux `7.3.5` kernel image
+- `/dtbs/qcs8550-ayn-thor.dtb` — AYN Thor SM8550 device tree blob
+- `/loader/loader.conf` (`default thorch.conf`) and `/loader/entries/thorch.conf` — primary BLS entry (plus `Thorch (previous kernel)` backed by `/boot/Image.bak` after updates or rollbacks)
+- `/openabl/` — OpenABL kit files staged automatically by `thorch-refresh-abl-kit`
+
+## Initial OpenABL Installation
+
+Choose either the rooted Android method or fastboot (for unlocked bootloaders):
+
+<Tabs>
+  <TabItem label="From Rooted Android">
+    <Steps>
+
+    1. Mount the FAT32 `THORCH` boot partition from your flashed microSD card and copy the entire `openabl/` directory to the root of Android Internal Storage (`/sdcard/openabl`).
+
+    2. Back up your stock ABL slots as root:
+
+       ```bash
+       sh /sdcard/openabl/backup_abl.sh
+       ```
+
+       This saves `abl_a.img` and `abl_b.img`. **Copy both backup files off the device** to a computer or external drive before proceeding.
+
+    3. Flash OpenABL to both slots as root:
+
+       ```bash
+       sh /sdcard/openabl/flash_abl.sh
+       ```
+
+    4. Reboot while holding **Volume Down** to open the OpenABL menu, set **Boot mode** to **Linux** (and **Device model** to **AYN Thor** if needed), and select **Start**.
+
+    </Steps>
+  </TabItem>
+  <TabItem label="From Fastboot (Unlocked)">
+    With your device in fastboot mode and after backing up your stock `abl_a`/`abl_b`:
+
+    ```bash
+    fastboot flash abl_a abl_signed-SM8550.elf
+    fastboot flash abl_b abl_signed-SM8550.elf
+    ```
+
+    Then reboot holding **Volume Down** to configure **Boot mode → Linux** in the OpenABL menu.
+  </TabItem>
+</Tabs>
+
+## Checking & Updating OpenABL from Thorch
+
+Once running Thorch, use `thorch-update-abl` to inspect ESRT versions and safely update OpenABL:
+
+```bash
+# Show running ESRT OpenABL version and abl_a / abl_b hashes
+thorch-update-abl --status
+
+# Stage an OpenABL update (when already booting via OpenABL >= 1.2)
+sudo thorch-update-abl --stage
+
+# Direct update: backs up abl_a/abl_b to /boot/openabl/ before writing
+sudo thorch-update-abl
+```
+
+### Built-In Safety Guards
+
+- `thorch-update-abl --direct` **refuses to run below `30%` battery** while unplugged.
+- Existing `abl_a.img` and `abl_b.img` backups under `/boot/openabl/` are preserved and never silently overwritten.
+- `thorch-install-internal` **never** flashes ABL automatically during internal storage installation.
+
+## Restoring Stock ABL
+
+The staged `/openabl/` directory includes `restore_backup_abl.sh` to restore your previously saved `abl_a.img` and `abl_b.img` backups from rooted Android if you ever want to revert to stock bootloader behavior.

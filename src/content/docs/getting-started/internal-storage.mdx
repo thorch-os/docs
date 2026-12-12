@@ -1,0 +1,49 @@
+---
+title: Internal Storage (UFS)
+description: Install Thorch from microSD onto the AYN Thor's internal UFS storage, with optional Android dual-boot.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Once you have booted Thorch from a microSD card and verified that OpenABL and your hardware behave as expected, you can migrate Thorch to the AYN Thor's internal UFS storage for significantly faster boot times, app launches, and shader caching.
+
+:::caution[Back Up Android & ABL First]
+Partitioning internal UFS storage carries inherent data-loss risk. Back up important Android files and keep an off-device copy of your stock `abl_a.img` / `abl_b.img` before resizing `userdata`.
+:::
+
+## Graphical or CLI Install
+
+You can run the internal installer either from **Thorch Tools** (`thorch-tools` — also linked on the final page of `thorch-firstboot`) or directly from a terminal on your microSD-booted Thorch system:
+
+```bash
+# Reuse existing Linux partitions or free space after userdata
+sudo thorch-install-internal
+
+# First-time dual-boot: shrink Android userdata to create Linux partitions
+sudo thorch-install-internal --create-from-userdata
+```
+
+## What `thorch-install-internal` Does
+
+<Steps>
+
+1. **Validates Target Partitions**: Checks partition metadata and explicitly refuses mistakes targeting Android `system`, `vendor`, or `userdata` partitions.
+2. **Formats Boot & Root**: Creates a FAT32 boot partition (`THORCH`) and a root partition (`THORCH_ROOT`, formatted as **Btrfs** by default with `noatime,compress=zstd:1` and the standard [6-subvolume layout](/system/snapshots-and-rollback/)).
+3. **Copies the System**: Transfers `/` from the running microSD installation using `rsync`.
+4. **Configures Boot & Mounts**: Writes `PARTUUID=` entries to `/etc/fstab`, deploys the EFI-stub BLS boot entries and `/openabl/` kit, and runs `thorch-check-boot` to verify bootability.
+
+</Steps>
+
+:::note[Bootloader Safety]
+`thorch-install-internal` **never flashes `abl_a` or `abl_b` automatically**. OpenABL management remains an explicit step via `thorch-update-abl`.
+:::
+
+## Switching Between Internal & MicroSD Recovery
+
+Keep your Thorch microSD card handy even after moving to internal storage. If a bad configuration or experiment ever breaks your internal root, you can boot the microSD card and roll back your internal Btrfs installation directly:
+
+```bash
+sudo thorch-rollback --internal --to <snapshot-id>
+```
+
+See [Btrfs Snapshots & Rollback](/system/snapshots-and-rollback/) for full details.

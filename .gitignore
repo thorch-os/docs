@@ -1,0 +1,18 @@
+# Build output & Astro generated types
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Cloudflare Wrangler local state
+.wrangler/
+.dev.vars
+
+# Environment & editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+npm-debug.log*

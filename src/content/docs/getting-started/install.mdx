@@ -1,0 +1,94 @@
+---
+title: Install on MicroSD
+description: Download, flash, boot, and complete first-time setup of Thorch on a microSD card.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+
+Booting Thorch from a microSD card is the safest way to get started and leaves your internal Android installation untouched. Once running from microSD, you can optionally [install Thorch to internal UFS storage](/getting-started/internal-storage/).
+
+:::caution[Back Up Before Starting]
+Thorch is experimental bring-up software. Back up important data on your AYN Thor before modifying the bootloader (`abl_a`/`abl_b`) or partitioning internal storage.
+:::
+
+## Prerequisites
+
+- An **AYN Thor** (SM8550 / QCS8550)
+- A fast microSD card (UHS-I / A2 recommended; Thorch enables UHS-I SDR104)
+- A computer with a microSD card reader
+- **OpenABL v1.3** installed on the device (or ready to install from the `/openabl/` kit included on the Thorch boot partition — see the [OpenABL Bootloader guide](/getting-started/openabl/))
+
+## 1. Download & Flash to MicroSD
+
+<Steps>
+
+1. **Download the latest nightly image** from [GitHub Releases](https://github.com/thorch-os/thorch/releases).
+
+   Images are distributed as zstd-compressed raw disk images named `thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img.zst`.
+
+2. **Decompress the image**:
+
+   ```bash
+   zstd -d thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img.zst
+   ```
+
+3. **Write the raw `.img` to your microSD card**:
+
+   From a Thorch source checkout on Linux, you can use `make write` (replace `/dev/sdX` with your card's block device):
+
+   ```bash
+   make write DEVICE=/dev/sdX IMAGE=thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img
+   ```
+
+   *(When flashing a local build, `IMAGE` defaults to `output/thorch-arch-aarch64.img`.)*
+
+   On Linux without a repo checkout, you can also use `dd` or a GUI image writer such as Raspberry Pi Imager / balenaEtcher:
+
+   ```bash
+   sudo dd if=thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img of=/dev/sdX bs=4M status=progress conv=fsync
+   ```
+
+4. **Verify the written card** (optional, when using a Thorch checkout):
+
+   ```bash
+   make check IMAGE=/dev/sdX
+   ```
+
+</Steps>
+
+## 2. Ensure OpenABL v1.3 Is Installed
+
+Thorch boots directly via EFI-stub Boot Loader Specification (BLS) entries handled by **OpenABL v1.3**.
+
+- If you have **not** installed OpenABL on your AYN Thor yet, follow the [OpenABL Bootloader guide](/getting-started/openabl/) to back up your stock `abl_a`/`abl_b` partitions and flash OpenABL using the `/openabl/` kit already staged on the FAT32 `THORCH` boot partition of your microSD card.
+- If you already have an older OpenABL release (`>= 1.2`) installed, you can boot Thorch and update cleanly in place using `thorch-update-abl`.
+
+## 3. Boot Thorch
+
+1. Insert the flashed microSD card into your AYN Thor.
+2. Hold **Volume Down** while powering on to enter the OpenABL menu.
+3. Ensure **Boot mode** is set to **Linux** (and **Device model** is set to **AYN Thor** if prompted).
+4. Select **Start**.
+
+On first boot, `thorch-expand-root` automatically grows the Btrfs root partition to fill the rest of your microSD card online.
+
+## 4. First Boot Setup Wizard
+
+Because release images leave `thorch` and `root` locked with no baked-in password, first login opens the compact **`thorch-firstboot`** setup wizard:
+
+<Steps>
+
+1. **Appearance & Brightness**: Pick your base theme (**Slate Dark**, **Paper Light**, or **OLED Black**), choose a curated or custom accent color, and adjust Top/Bottom panel brightness.
+2. **Wi-Fi**: Connect to your wireless network via NetworkManager.
+3. **Account, Hostname & Timezone**: Set the password for the `thorch` user (UID `1000`), choose a hostname, and select your timezone (which also configures the wireless regulatory domain automatically).
+4. **Boot Health & Optional Internal Install**: Reviews `thorch-check-boot` and OpenABL status, with a one-click handoff to **Thorch Tools** if you want to install to internal storage.
+
+</Steps>
+
+You can relaunch the wizard at any time from the Application Menu (**Thorch Setup Wizard**) or by running `thorch-firstboot`.
+
+## Next Steps
+
+- **Install Flatpak Apps**: Open **Bazaar** (pre-installed with Flathub pre-configured).
+- **Set Up Steam & Heroic**: Tap **Steam** or **Heroic** to trigger first-launch bootstrap — see [Steam, FEX, Heroic & Waydroid](/guides/gaming/).
+- **Move to Internal Storage**: Follow [Installing to Internal Storage](/getting-started/internal-storage/) for faster UFS storage performance and dual-booting alongside Android.

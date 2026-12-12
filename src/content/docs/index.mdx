@@ -1,0 +1,73 @@
+---
+title: Thorch
+description: Arch Linux ARM for the AYN Thor — dual-screen KDE Plasma 6, Steam Deck Gaming Mode, and signed Btrfs OTA updates.
+template: splash
+editUrl: false
+lastUpdated: false
+hero:
+  title: Arch Linux ARM for the AYN Thor
+  tagline: Dual-screen KDE Plasma 6, Steam Deck Gaming Mode via FEX & Turnip, signed OTA updates with Btrfs snapshots, and direct OpenABL EFI boot on Qualcomm SM8550.
+  image:
+    file: ../../assets/thorch-hero.svg
+    alt: Thorch dual-screen clamshell emblem with wireframe flame
+  actions:
+    - text: Get Started
+      link: /getting-started/install/
+      icon: right-arrow
+    - text: Download Nightly
+      link: https://github.com/thorch-os/thorch/releases
+      icon: external
+      variant: secondary
+    - text: Join Discord
+      link: https://discord.gg/vbmkGaCxdC
+      icon: discord
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+:::caution[Experimental Hardware Bring-Up]
+Thorch is an experimental Linux distribution for the **AYN Thor (QCS8550 / SM8550)** built on top of Arch Linux ARM, ROCKNIX SM8550 hardware enablement, and OpenABL. Always back up important data and your stock `abl_a`/`abl_b` partitions before flashing or repartitioning internal storage.
+:::
+
+## Built for the Dual-Screen Clamshell
+
+<CardGrid>
+  <Card title="Dual-Screen KDE Plasma 6" icon="laptop">
+    1080p120 OLED top display (`DSI-2`) paired with the 1240×1080 bottom touchscreen (`DSI-1`), running the native **Thorch Bottom Shell / Deck**, laptop trackpad & keyboard mode, and unified Slate Dark, Paper Light, and OLED Black themes.
+  </Card>
+  <Card title="Steam & PC Gaming on ARM64" icon="rocket">
+    Patched `thorch-mesa` (Freedreno/Turnip for Adreno A740), `thorch-gamescope`, SquashFS `thorch-fex`, and one-tap bootstrap for Steam Deck Gaming Mode at 1080p120, Community ARM64 Proton, and Heroic Games Launcher.
+  </Card>
+  <Card title="Signed OTA & Atomic Rollback" icon="approve-check-circle">
+    Layered GPG-signed Pacman repositories on `repo.thorch.org` backed by automatic Btrfs pre-update snapshots and power-loss-safe atomic rollback across both `/` and `/boot`.
+  </Card>
+  <Card title="First-Class Handheld Controls" icon="setting">
+    Seamless switching between **Controller Desktop Mouse** (with AT-SPI2 magnetic target assist) and Steam Deck **Gamepad Mode**, calibrated sticks, closed-loop 1300 mV LRA haptics, smart fan hysteresis, and WirePlumber Speaker EQ.
+  </Card>
+</CardGrid>
+
+## Explore the Documentation
+
+<CardGrid>
+  <LinkCard
+    title="Install on MicroSD"
+    description="Flash a nightly image, set up OpenABL v1.3 safely, and walk through first-boot configuration."
+    href="/getting-started/install/"
+  />
+  <LinkCard
+    title="AYN Thor Hardware Status"
+    description="Full SM8550 hardware enablement matrix covering displays, GPU, audio, Wi-Fi, haptics, and suspend."
+    href="/devices/ayn-thor/"
+  />
+  <LinkCard
+    title="Dual Displays, Controls & Gaming"
+    description="Learn the Bottom Deck, hotkey chords, Controller Desktop Mouse, Steam Gaming Mode, and hardware tuning."
+    href="/guides/dual-screen-and-desktop/"
+  />
+  <LinkCard
+    title="OTA Updates & Snapshots"
+    description="Manage nightly/stable channels, inspect Btrfs snapshots, and recover cleanly from failed updates."
+    href="/system/ota-and-updates/"
+  />
+</CardGrid>
