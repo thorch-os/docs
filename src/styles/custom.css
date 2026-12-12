@@ -1,4 +1,4 @@
-/* Thorch Slate Dark & Paper Light palette aligned with thorch-themectl */
+/* Clean neutral dark/light palette with warm Thorch Ember accent (#E07838) — no blue/purple glow */
 
 :root {
   --sl-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
@@ -6,63 +6,41 @@
   --sl-font-mono: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
 
-  /* Thorch Slate Dark (default dark mode) */
-  --sl-color-white: #f2f5f9;
-  --sl-color-gray-1: #dce3ec;
-  --sl-color-gray-2: #bac4d2;
-  --sl-color-gray-3: #9aa4b2;
-  --sl-color-gray-4: #4c5666;
-  --sl-color-gray-5: #242b35;
-  --sl-color-gray-6: #1b2028;
-  --sl-color-black: #13161b;
+  /* Neutral charcoal dark mode */
+  --sl-color-white: #f4f4f5;
+  --sl-color-gray-1: #e4e4e7;
+  --sl-color-gray-2: #c4c4ca;
+  --sl-color-gray-3: #9a9aa3;
+  --sl-color-gray-4: #52525b;
+  --sl-color-gray-5: #27272a;
+  --sl-color-gray-6: #18181b;
+  --sl-color-black: #111113;
 
-  /* Thorch Cobalt accent (#4C82FB) */
-  --sl-color-accent-low: #172442;
-  --sl-color-accent: #4c82fb;
-  --sl-color-accent-high: #a0c0fe;
-
-  --thorch-aurora: #12b59a;
-  --thorch-cobalt: #4c82fb;
-  --thorch-surface-glow: radial-gradient(
-    ellipse 70% 50% at 50% -10%,
-    rgba(76, 130, 251, 0.2),
-    rgba(18, 181, 154, 0.06) 55%,
-    transparent 80%
-  );
+  /* Thorch Ember accent (#E07838) */
+  --sl-color-accent-low: #3a1d0d;
+  --sl-color-accent: #e07838;
+  --sl-color-accent-high: #f7b888;
 }
 
 :root[data-theme='light'] {
-  /* Thorch Paper Light */
-  --sl-color-white: #141921;
-  --sl-color-gray-1: #252e3b;
-  --sl-color-gray-2: #4a5568;
-  --sl-color-gray-3: #5a6577;
-  --sl-color-gray-4: #98a2b3;
-  --sl-color-gray-5: #d5dee9;
-  --sl-color-gray-6: #e8edf4;
-  --sl-color-gray-7: #f2f5f9;
+  /* Clean neutral paper light mode */
+  --sl-color-white: #18181b;
+  --sl-color-gray-1: #27272a;
+  --sl-color-gray-2: #52525b;
+  --sl-color-gray-3: #6e6e77;
+  --sl-color-gray-4: #a1a1aa;
+  --sl-color-gray-5: #dcdce0;
+  --sl-color-gray-6: #f1f1f3;
+  --sl-color-gray-7: #f8f8f9;
   --sl-color-black: #ffffff;
 
-  --sl-color-accent-low: #dbeafe;
-  --sl-color-accent: #3068e6;
-  --sl-color-accent-high: #1d4ed8;
-
-  --thorch-surface-glow: radial-gradient(
-    ellipse 70% 50% at 50% -10%,
-    rgba(76, 130, 251, 0.14),
-    rgba(18, 181, 154, 0.05) 55%,
-    transparent 80%
-  );
-}
-
-/* Subtle top ambient glow on the landing splash page */
-[data-has-hero] .page {
-  background-image: var(--thorch-surface-glow);
-  background-repeat: no-repeat;
+  --sl-color-accent-low: #ffedd5;
+  --sl-color-accent: #c85a17;
+  --sl-color-accent-high: #9a3412;
 }
 
 .hero {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  padding-block: clamp(2rem, 4.5vw, 4rem);
 }
 
 .hero h1 {
@@ -70,21 +48,76 @@
 }
 
 .hero .tagline {
-  max-width: 52ch;
+  max-width: 48ch;
 }
 
-/* Polish Starlight cards for Slate Dark / Paper Light */
+/* Crisp framing for real device screenshots */
+.hero img {
+  border-radius: 1rem;
+  border: 1px solid var(--sl-color-gray-5);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme='light'] .hero img {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12);
+}
+
+.sl-markdown-content img {
+  border-radius: 0.75rem;
+  border: 1px solid var(--sl-color-gray-5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+
+:root[data-theme='light'] .sl-markdown-content img {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
+}
+
+.thorch-shot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin-block: 1.25rem;
+}
+
+.thorch-shot-grid figure {
+  margin: 0;
+}
+
+.thorch-shot-grid figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--sl-color-gray-3);
+  text-align: center;
+}
+
 .card {
-  border-radius: 0.85rem;
+  border-radius: 0.75rem;
   border-color: var(--sl-color-gray-5);
-  transition: border-color 150ms ease, transform 150ms ease;
+  transition: border-color 150ms ease;
 }
 
 .card:hover {
   border-color: var(--sl-color-accent);
 }
 
-/* Status pills for hardware support matrices */
+/* Clean collapsible terminal blocks */
+.sl-markdown-content details {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 0.65rem;
+  padding: 0.75rem 1rem;
+  background: var(--sl-color-gray-6);
+}
+
+.sl-markdown-content details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sl-markdown-content details[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+/* Status pills for hardware support table */
 .thorch-badge {
   display: inline-flex;
   align-items: center;
@@ -98,14 +131,14 @@
 }
 
 .thorch-badge--ok {
-  background: rgba(18, 181, 154, 0.16);
-  color: #34d399;
-  border: 1px solid rgba(18, 181, 154, 0.35);
+  background: rgba(34, 197, 94, 0.14);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.32);
 }
 
 :root[data-theme='light'] .thorch-badge--ok {
-  color: #047857;
-  background: rgba(16, 185, 129, 0.12);
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.1);
 }
 
 .thorch-badge--warn {
@@ -119,7 +152,6 @@
   background: rgba(245, 158, 11, 0.12);
 }
 
-/* Compact, readable tables */
 .sl-markdown-content table {
   display: table;
   width: 100%;

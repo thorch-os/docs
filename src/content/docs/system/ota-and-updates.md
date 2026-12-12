@@ -1,61 +1,53 @@
 ---
-title: OTA Updates & Channels
-description: Understand Thorch's signed layered Pacman repositories on repo.thorch.org, nightly vs stable channels, and on-device updates.
+title: System Updates
+description: How to check for and install Thorch system updates safely, and how to pick between Nightly and Stable channels.
 ---
 
-Thorch delivers Over-The-Air (OTA) system updates through signed, multi-SoC Pacman repositories hosted on Cloudflare R2 at **`https://repo.thorch.org`**, paired with automatic Btrfs pre-update snapshots so every update is reversible.
+Thorch delivers over-the-air (OTA) system updates straight to your device from **`repo.thorch.org`**. Every package is cryptographically signed, and Thorch automatically takes a safety snapshot before updating so you can roll back if anything ever goes wrong.
 
-## Layered Signed Repository Architecture
+## How to Update
 
-`/etc/pacman.conf` loads two managed include files (`/etc/pacman.d/thorch.conf` and `/etc/pacman.d/thorch-base.conf`) ordered ahead of upstream Arch Linux ARM so Thorch's patched packages always shadow upstream packages cleanly:
+1. Open **Thorch Tools** from the taskbar or Application Menu.
+2. Go to **Updates & Rollback**.
+3. Tap **Check for Updates**, then **Install Updates**.
+4. If the update includes a new kernel or core system change, Thorch will let you know when a reboot is needed to finish applying it.
 
-| Repository Stanza | URL Pattern | Contents |
-| --- | --- | --- |
-| `[thorch-<soc>]` | `https://repo.thorch.org/<channel>/<soc>` | SoC-specific packages (`linux-thorch`, `thorch-bsp`, `thorch-openabl`, `thorch-firmware-*`, `thorch-mesa`, `thorch-gamescope`) |
-| `[thorch-shared]` | `https://repo.thorch.org/<channel>/shared` | SoC-neutral packages (`thorch-keyring`, `thorch-base-lock`, `thorch-snapshots`, `thorch-updater`, `thorch-kwin`, `thorch-tools`, etc.) |
-| `[thorch-base]` *(locked)* | `https://repo.thorch.org/base/<channel>` | Optional frozen Arch Linux ARM base snapshot shared across all `aarch64` SoCs |
+:::tip[Your Games and Files Are Safe]
+System updates only update the operating system. Your `/home` files, Steam games, saves, configs, and apps installed via Bazaar are kept separate and untouched.
+:::
 
-### Cryptographic Verification
+## Nightly vs. Stable Channels
 
-- Every Thorch repository enforces **`SigLevel = Required DatabaseRequired`** — both individual package archives and repository databases must carry valid GPG signatures.
-- Trust is maintained through **`thorch-keyring`** (`/usr/share/pacman/keyrings/thorch.{gpg,trusted,revoked}`), allowing subkey rotation and future key migrations over ordinary `pacman -Syu` updates.
+Thorch offers two update channels that you can switch between anytime:
 
-## Release Channels & Base Modes
+- **Nightly** *(default during early development)*: Gets the newest kernel, graphics driver, dual-screen, and Thorch Tools improvements as soon as they pass automated checks.
+- **Stable**: Tested releases promoted manually from verified Nightly builds once they've soaked without regressions.
 
-- **`nightly`**: Published automatically by CI on `main`. Gets the newest kernel, Mesa, KWin, and Thorch Tools improvements first.
-- **`stable`**: Promoted manually from cryptographically verified nightly artifacts with zero rebuilds.
-- **Base Mode (`rolling` vs `locked`)**: Choose between live upstream Arch Linux ARM mirrors (`rolling`) or Thorch's frozen `[thorch-base]` snapshots (`locked`) so kernel/userspace dependencies move in lockstep.
+You can also choose between a **rolling** Arch Linux ARM base (latest upstream packages) or a **locked** base snapshot (frozen upstream base tested together with Thorch) if you want maximum predictability.
 
-## Updating on Your Device
+## Common Update Questions
 
-You can check for and apply updates visually in **Thorch Tools → Updates & Rollback** (`thorch-tools --page updates`), or via the CLI:
+- **"Snapshot skipped" or low space warning?** Thorch needs at least **1 GB of free space** on the root partition to create an automatic pre-update snapshot. Clear out large unused downloads or old files if you're running tight on space.
+- **Can I still use `pacman -Syu`?** Yes! Thorch's update repositories are integrated directly with Pacman, and automatic pre-update snapshots trigger on normal `pacman` upgrades too.
+- **An update broke something — what do I do?** You can undo it in seconds — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
+
+<details>
+<summary>Prefer the terminal? (Update & channel commands)</summary>
 
 ```bash
-# Check for available updates (uses a throwaway dbpath; never mutates /var/lib/pacman/sync)
+# Check for available updates
 sudo thorch-update --check
-sudo thorch-update --check --json
 
-# Run interactive update or detached systemd-run + systemd-inhibit update
+# Apply updates interactively or in the background
 thorch-update
 sudo thorch-update --apply
-thorch-update --status --json
-```
 
-### Switching Channels or Base Mode
-
-```bash
-# Show current channel and base mode
+# Check or switch update channel / base mode
 thorch-channel status
-
-# Switch between stable and nightly channels
 sudo thorch-channel set-channel stable
 sudo thorch-channel set-channel nightly
-
-# Switch between locked frozen base and rolling Arch Linux ARM
 sudo thorch-channel set-base locked --yes
 sudo thorch-channel set-base rolling --yes
 ```
 
-:::tip[Automatic Snapshot Protection]
-Every `pacman` upgrade automatically triggers a Btrfs pre-transaction snapshot (provided at least `1 GiB` of free space is available). If a kernel or userspace upgrade causes issues, reboot or run `thorch-rollback` — see [Btrfs Snapshots & Rollback](/system/snapshots-and-rollback/).
-:::
+</details>

@@ -1,58 +1,78 @@
 ---
-title: Btrfs Snapshots & Rollback
-description: How Thorch's 6-subvolume Btrfs layout, pacman hooks, and power-loss-safe atomic rollback keep your system recoverable.
+title: Snapshots & Rollback
+description: How Thorch protects your system with automatic Btrfs snapshots and lets you roll back a bad update without losing your games or files.
 ---
 
-Both `scripts/build-image.sh` and `thorch-install-internal` format the root partition (`THORCH_ROOT`) as **Btrfs** (`compress=zstd:1`) using a six-subvolume layout designed so OS updates can roll back cleanly **without losing your personal files, games, saves, or Flatpaks**.
+Every time Thorch updates your system, it automatically saves a lightweight **Btrfs snapshot** of the OS right before applying changes. If an update ever causes a crash, graphical glitch, or boot issue, you can roll straight back to how things were before — **without losing your personal files, games, saves, or apps**.
 
-## 6-Subvolume Layout
+## What Rolls Back vs. What Stays Untouched
 
-| Subvolume | Mountpoint | Included in OS Rollback? |
+| Data | Rolled Back? | Why |
 | --- | --- | --- |
-| `@` | `/` *(mounted via Btrfs **default subvolume**)* | **Yes** (OS packages, kernel image/DTBs, pacman DB) |
-| `@home` | `/home` | No (user data, games, saves, desktop configs) |
-| `@snapshots` | `/.snapshots` | No (snapshot store) |
-| `@pacman-cache` | `/var/cache/pacman` | No (downloaded packages) |
-| `@var-log` | `/var/log` | No (diagnostic logs preserved across rollbacks) |
-| `@var-lib-flatpak` | `/var/lib/flatpak` | No (Bazaar / system Flatpak applications) |
+| **Operating system, drivers & kernel** | **Yes** | Lets you cleanly undo broken system updates |
+| **Your `/home` folder (files, Steam games, saves, settings)** | **No — preserved** | Your personal data and game progress are never wiped |
+| **Flatpak apps installed via Bazaar** | **No — preserved** | Your desktop apps stay right where they are |
+| **System logs (`/var/log`)** | **No — preserved** | Keeps crash logs available if you want to report a bug |
 
-## Automatic Pacman Snapshot Hooks
+Thorch automatically keeps up to **5 recent snapshots** (and always keeps at least one snapshot with a working kernel) so snapshots don't fill up your storage.
 
-Every `pacman` transaction automatically runs two libalpm hooks shipped by `thorch-snapshots`:
+## How to Roll Back
 
-1. **`05-thorch-snapshot.hook`** *(PreTransaction)*: Captures a pre-update snapshot of `@` under `/.snapshots`. It is non-fatal and automatically skipped if free space on `/` is below `1 GiB`.
-2. **`99-thorch-snapshot-post.hook`** *(PostTransaction)*: Marks the snapshot metadata with `transaction_ok`, creates `/run/thorch/reboot-required` when core system/kernel packages changed, and prunes old snapshots beyond `THORCH_SNAPSHOT_KEEP=5` while always preserving at least one known-good kernel snapshot.
+### Option 1: From Inside Thorch (Easiest)
 
-## Managing Snapshots & Rolling Back
+1. Open **Thorch Tools → Updates & Rollback**.
+2. Pick a previous snapshot from the list.
+3. Click **Roll Back** and reboot.
 
-Manage snapshots graphically via **Thorch Tools → Updates & Rollback** (`thorch-tools --page updates`) or from a terminal:
+Thorch even saves a snapshot of your current state *before* rolling back — so you can undo a rollback too!
+
+### Option 2: System Won't Boot After a Kernel Update?
+
+You don't even need a PC to recover:
+
+1. Restart your Thor while **holding Volume Down** to open the **OpenABL** boot menu.
+2. Select **`Thorch (previous kernel)`** to boot using the backup kernel kept from before your last update.
+3. Once you're back at the desktop, open **Thorch Tools → Updates & Rollback** and roll back to your previous snapshot.
+
+### Option 3: Rescue an Internal Install Using a MicroSD Card
+
+If your internal installation won't boot at all:
+
+1. Boot your AYN Thor from your **Thorch microSD card**.
+2. Open a terminal and roll back your internal installation directly:
+   ```bash
+   sudo thorch-rollback --internal --to <snapshot-id>
+   ```
+3. Shut down, remove the microSD card, and boot internal storage again.
+
+## Safe Even If the Battery Dies Mid-Rollback
+
+Thorch stages boot files safely and flips the active system subvolume atomically. Even if your battery dies or the device loses power halfway through a rollback, Thorch detects the interrupted state on the next startup and automatically finishes or cleans it up so you aren't left stranded.
+
+<details>
+<summary>Technical details & CLI commands (Btrfs subvolumes & rollback CLI)</summary>
 
 ```bash
-# List available snapshots and inspect current rollback status
+# List available snapshots and current status
 thorch-snapshots list
 thorch-snapshots status
 
-# Roll back the running system to snapshot 0003
+# Roll back the running install to snapshot 0003
 sudo thorch-rollback --to 0003
 
-# Repair an internal UFS install while booted from a Thorch microSD card
+# Roll back an internal install while booted from microSD
 sudo thorch-rollback --internal --to 0003
 ```
 
-## How Atomic Power-Loss-Safe Rollback Works
+Root partition (`THORCH_ROOT`) Btrfs subvolume layout:
 
-Rolling back a Linux system requires keeping the root filesystem (`@`) and the FAT32 `/boot` partition (kernel `Image` + DTB + BLS entry) synchronized even if battery power fails mid-operation. `thorch-rollback` enforces this atomically:
+| Subvolume | Mountpoint | Included in OS Rollback? |
+| --- | --- | --- |
+| `@` | `/` *(Btrfs default subvolume)* | Yes |
+| `@home` | `/home` | No |
+| `@snapshots` | `/.snapshots` | No |
+| `@pacman-cache` | `/var/cache/pacman` | No |
+| `@var-log` | `/var/log` | No |
+| `@var-lib-flatpak` | `/var/lib/flatpak` | No |
 
-1. Takes a fresh `pre-rollback` snapshot of the current root so you can even undo a rollback.
-2. Clones the chosen snapshot to a new writable subvolume (`@rb-<id>-<ts>`).
-3. Stages the target `/boot` kernel/DTB files alongside live boot files as `*.new`.
-4. Writes `/var/lib/thorch/rollback-pending` **exclusively inside the new root subvolume**.
-5. Atomically flips the Btrfs default subvolume to `@rb-<id>-<ts>`.
-6. Renames `*.new` files into place (preserving `/boot/Image.bak` and the `Thorch (previous kernel)` OpenABL BLS fallback entry) and deletes the pending marker.
-
-### Self-Healing After Power Loss (`thorch-rollback-repair.service`)
-
-If power drops between steps 3 and 6, `thorch-rollback-repair.service` reconciles state automatically on the next boot:
-
-- If `/var/lib/thorch/rollback-pending` **exists** in the booted root, the flip succeeded — the service completes promoting `*.new` into `/boot`.
-- If the marker is **absent**, the flip did not happen — the service safely removes orphaned `*.new` files without touching the live `/boot` kernel.
+</details>

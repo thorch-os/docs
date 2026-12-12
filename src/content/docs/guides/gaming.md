@@ -1,59 +1,70 @@
 ---
-title: Steam, FEX, Heroic & Waydroid
-description: Run Steam Deck Gaming Mode at 1080p120, Community ARM64 Proton, Heroic Games Launcher, and optional Waydroid Android apps on Thorch.
+title: Steam, Games & Apps
+description: Play PC games on your AYN Thor with Steam Deck Gaming Mode, FEX, Proton, Turnip, Heroic Games Launcher, MangoHud, and optional Waydroid.
 ---
 
-Thorch integrates a full ARM64 PC gaming stack built around patched **`thorch-mesa`** (`26.3.1`, Freedreno/Turnip with Adreno A740 `ir3` and `vkd3d-proton` optimizations), **`thorch-gamescope`** (`3.16.31`), **`thorch-fex`** (`2610.20261012` with SquashFS RootFS), and **`thorch-mangohud`** (`0.8.4`).
+Thorch is built to make PC gaming on ARM64 as close to plug-and-play as possible. Behind the scenes it combines **FEX** (to run x86/x64 PC games on ARM), **Proton** (for Windows compatibility), **Turnip** (open-source Vulkan graphics for the Adreno 740 GPU), and **Gamescope** (for console-style 1080p 120Hz Steam Deck Gaming Mode).
 
-## Steam & Steam Deck Gaming Mode
+![Steam Deck Gaming Mode running on the top AYN Thor screen with the Thorch Bottom Deck controls on the bottom screen](../../../assets/screenshots/steam-gaming-mode.png)
 
-### First-Launch Bootstrap
+## Setting Up Steam
 
-Thorch does not bake proprietary Steam or FEX rootfs payloads into release images. Instead, tapping **Steam** on your desktop (or running `thorch-setup-steam-arm64` / `thorch-install-gaming-stack` via **Thorch Tools**) automatically bootstraps:
+To keep the initial download small and clean, Thorch sets up Steam the first time you tap it:
 
-1. The **ARM64 Steam client** (`thorch-install-steam-arm64`)
-2. The **SquashFS FEX RootFS** (`thorch-install-fex`) for transparent x86/x86-64 emulation
-3. **Community ARM64 Proton** builds (`thorch-install-proton-community` — `armada-proton`, `GE-Proton`, and `proton-cachyos`)
+1. Make sure you're connected to **Wi-Fi**.
+2. Tap **Steam** from the Application Menu (or open **Thorch Tools → Apps & Gaming**).
+3. **Wait a few minutes on first launch** while Thorch automatically downloads and sets up:
+   - The Steam client
+   - The **FEX** compatibility layer
+   - Community ARM64 **Proton** builds (**Armada Proton**, **GE-Proton**, and **Proton CachyOS**)
+4. Once setup finishes, Steam opens in **1080p 120Hz Steam Deck Gaming Mode** on the top OLED screen while your bottom touchscreen stays live with the **Bottom Deck** for temps, brightness, fan control, or companion apps!
 
-### Nested Dual-Screen Gaming Mode
+:::tip[Tips for Steam Gaming Mode]
+- **Controls switch automatically** to Steam Deck Gamepad Mode when Steam Gaming Mode launches.
+- Press **Back** or **Home + A** to open Steam's **`...` Quick Access Menu** — the **AYN button** stays dedicated to the Thorch Bottom Deck.
+- **Adding a microSD card for games**: Insert a formatted microSD card and Thorch auto-mounts it so you can add it as a Steam Library folder under **Steam → Settings → Storage**.
+:::
 
-Once bootstrapped, launching Steam starts **Steam Deck Gaming Mode** inside a nested `gamescope` session at **1080p120** on the top OLED panel (`DSI-2`) while keeping the bottom display (`DSI-1`) active for the **Thorch Bottom Shell / Deck**, Vitals monitoring, or companion apps.
+## Playing Epic, GOG & Amazon Games (Heroic)
 
-- Controller mode automatically switches to **Gamepad Mode** (`deck-uhid`).
-- Pressing `Back` or `Home + A` opens Steam's Quick Access Menu (`...`), while the **AYN button (`KEY_F24`)** stays dedicated to the Thorch Bottom Shell.
-- External microSD cards auto-mount for Steam libraries via `thorch-sdcard-mount` (`99-thorch-sdcard-automount.rules`).
+**Heroic Games Launcher** works the same way — just tap **Heroic** in the Application Menu on first use and Thorch will download and configure it automatically so you can sign in to Epic Games, GOG, and Amazon Prime Gaming.
 
-If you ever need to re-verify or repair a Steam/FEX setup:
+## Showing FPS & Temps in Games (MangoHud)
 
-```bash
-thorch-repair-steam-arm64
-```
+Thorch includes **MangoHud** pre-configured for the AYN Thor (FPS, frametimes, CPU/GPU load, temperature, and battery draw).
 
-## Heroic Games Launcher
+To enable the overlay for a Steam game:
+1. Open the game's **Properties → General → Launch Options**.
+2. Enter:
+   ```text
+   mangohud %command%
+   ```
 
-**Heroic Games Launcher** (for Epic Games, GOG, and Amazon Prime Gaming libraries) also ships with first-tap bootstrap support (`thorch-install-heroic-arm64` / `thorch-start-heroic`). Tap **Heroic** from the Application Menu to install and launch it automatically.
+## Common Gaming Issues & Fixes
 
-## Shader Cache Persistence
+### Steam got stuck or failed during first-time setup
+If Wi-Fi dropped halfway through the initial download, open **Thorch Tools → Apps & Gaming** and run **Repair Steam** (or run `thorch-repair-steam-arm64` in a terminal) — it checks and finishes any incomplete Steam, FEX, or Proton files without wiping your downloaded games.
 
-By default, Thorch mounts an optional `512 MiB` `tmpfs` for user `~/.cache` to reduce flash wear, while explicitly persisting the **Mesa shader cache** under `~/.local/share/mesa_shader_cache` so compiled Vulkan/Turnip shaders survive reboots.
+### A Windows game crashes or won't launch
+Compatibility varies across Proton builds on ARM64. In Steam:
+1. Open the game's **Properties → Compatibility**.
+2. Check **Force the use of a specific Steam Play compatibility tool**.
+3. Try switching between **Armada Proton**, **GE-Proton**, and **Proton CachyOS**.
+4. You can also ask in the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** to see which Proton build and settings work best for a specific game!
 
-## Performance Overlay (**MangoHud**)
+### Brief stuttering the first time you play a game
+That's normal! The **Turnip** graphics driver compiles Vulkan shaders the first time new effects appear. Thorch keeps your shader cache permanently across reboots, so gameplay gets smoother quickly and stays smooth on future launches.
 
-`thorch-mangohud` (`0.8.4`) ships pre-configured for SM8550 metrics (FPS, frametimes, CPU/GPU load, temperature, and battery power). Enable it per game in Steam Launch Options:
+### Controller isn't responding inside a desktop-launched game
+Click **R3** (or **Guide + R3**) to toggle out of Desktop Mouse Mode into **Gamepad Mode**.
 
-```bash
-mangohud %command%
-```
+## Optional: Android Apps Inside Linux (Waydroid)
 
-## Optional: Waydroid (Android Container)
-
-The kernel includes **BinderFS** support and Thorch publishes an optional `thorch-waydroid-installer` package in `[thorch-shared]` (not installed in the base image by default to keep images lean).
-
-To install and initialize Waydroid:
+If you want to run Android apps directly inside Thorch without rebooting back into Android, you can install the optional **Waydroid** helper from a terminal:
 
 ```bash
 sudo pacman -S thorch-waydroid-installer
 thorch-install-waydroid
 ```
 
-After initialization, launch Waydroid with `thorch-start-waydroid` or from the Application Menu.
+Once initialized, launch Waydroid from the Application Menu (or run `thorch-start-waydroid`).

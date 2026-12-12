@@ -1,73 +1,72 @@
 ---
-title: Dual Displays, Deck & Themes
-description: Master the AYN Thor's top OLED panel, Bottom Shell / Deck, Laptop Mode, virtual keyboard, and unified theme system.
+title: Dual Screens, Deck & Themes
+description: Get the most out of the AYN Thor's two screens, Bottom Deck control center, Laptop Mode keyboard & trackpad, themes, and Bazaar app store.
 ---
 
-Thorch runs **KDE Plasma 6** with a patched `thorch-kwin` (`6.8.4`) built specifically for the AYN Thor's stacked dual-display layout.
+Thorch runs **KDE Plasma** customized for the AYN Thor's clamshell layout — your 1080p 120Hz OLED top screen is your main display for apps and games, while the bottom touchscreen acts as a dedicated **Bottom Deck** control center, window switcher, and touch keyboard/trackpad.
 
-## Display Topology
+![Thorch OLED Black theme on the top screen with the Bottom Deck control center on the bottom screen](../../../assets/screenshots/desktop-oled-black.png)
 
-- **Top Panel (`DSI-2`)**: 1080p OLED supporting **120 Hz** and **60 Hz** modes (toggleable directly from the Bottom Deck) with `armada,dpu-8bpc-dither` and the `icna3520.oled.lua` color profile.
-- **Bottom Panel (`DSI-1`)**: 1240×1080 touchscreen with `pocknix,brightness-gamma-milli = <2700>` gamma matching and dynamic `WL_OUTPUT` touch routing in `thorch-kwin` so touches always map cleanly to the bottom panel even across display hotplugs or toggles.
+## The Bottom Deck
 
-## Thorch Bottom Shell / Deck (`thorch-bottom-shell`)
+Press the **AYN button** anytime to open or hide the **Bottom Deck** on the lower screen. Along the bottom navigation bar you have quick tabs for everything you do regularly:
 
-The native **Thorch Bottom Shell / Deck** anchors on `DSI-1` as an always-accessible handheld control center and companion workspace:
+- **Deck**: Separate brightness sliders for the top and bottom screens, a volume slider, quick toggles (Wi-Fi, Bluetooth, Mouse/Gamepad mode, 120 Hz / 60 Hz refresh rate, Keyboard, Performance profile, Fan, Caffeine, Theme, and Stick LEDs), and one-tap window buttons (**Swap**, **Left**, **Right**, **Max**, **Close**).
+- **Trackpad & Keyboard (Laptop Mode)**: Turn the bottom screen into a full glass multi-touch trackpad, a full keyboard, or a **Split mode** with both keyboard and trackpad together — great for browsing, chatting, or quick desktop work on the couch.
+- **Apps & Windows**: Launch apps or move/swap open windows between the top and bottom displays with a tap.
+- **Vitals**: Live CPU, GPU, temperature, fan, battery, memory, and network monitoring right below your game.
+- **System**: Quick theme switching, keyboard/trackpad feel, and haptic settings.
 
-- **Quick Controls**: Top and bottom brightness capsules, system volume slider, and paginated 3×3 quick toggles (including 120 Hz ↔ 60 Hz refresh rate, Wi-Fi, Bluetooth, RGB, and screen controls).
-- **Keyboard / Laptop Mode Tab**: Turns the bottom screen into a reversible multi-touch **QWERTY / Symbols / Nav keyboard** paired with a **glass trackpad and mouse buttons** exposed via `/dev/uinput` with LRA haptic click and scroll-detent feedback.
-- **Apps, Windows, Vitals & System Tabs**: Launch apps, move or swap windows between `DSI-2` and `DSI-1`, monitor real-time CPU/GPU/thermal/battery vitals, and adjust system settings without leaving your active top-screen app.
+![Thorch Laptop Mode showing a split touch keyboard and multi-touch trackpad on the bottom display](../../../assets/screenshots/laptop-mode-split.png)
 
-Press the **AYN button (`KEY_F24`)** at any time to toggle the Bottom-Screen Control Center.
+## On-Screen Keyboard
 
-## On-Screen Keyboard (`thorch-plasma-keyboard`)
+Whenever you tap a text box (or tap **Keyboard** on the Bottom Deck), the on-screen keyboard opens on the bottom display so it doesn't cover whatever you're typing into on top.
 
-`thorch-plasma-keyboard` (`6.8.4`) is pinned to `DSI-1` by default and includes:
+- Includes a handy bottom utility row with **`Ctrl`**, **`Alt`**, **arrow/navigation keys (`Nav`)**, **Swap Screen**, **Settings**, and **Hide**.
+- **`Ctrl` and `Alt` are sticky**: tap `Ctrl` once, then tap `C` or `V` to copy/paste without trying to hold two keys on a touchscreen.
+- **Key-tap vibration**: Adjust intensity (*Light / Medium / Strong*) or turn it off in **System Settings → Virtual Keyboard**.
 
-- **9-Key Thorch Utility Row**: `123`, `Ctrl`, `Alt`, `Space`, `Nav↔ABC`, `Swap Screen`, `Settings`, `Hide`, and `Enter`.
-- **Sticky Modifier Chords**: Tap `Ctrl` or `Alt` to send desktop and terminal shortcuts easily without holding two keys at once.
-- **Haptics & Theme Sync**: Native `pm8550b_hv_haptics` key-tap vibration (configurable as Light / Medium / Strong or disabled in **Keyboard Settings** / `kcm_plasmakeyboard`) and automatic palette adaptation.
+![Typing in a terminal on the top screen with the Thorch on-screen keyboard on the bottom screen](../../../assets/screenshots/terminal-keyboard.png)
 
-## Controlling Screens from the CLI (`thorch-screenctl`)
+## Themes, Accents & Wallpapers
 
-Use `thorch-screenctl` to inspect or script panel states and keyboard routing:
+Thorch includes three unified looks — **Slate Dark**, **Paper Light**, and **OLED Black** — plus six curated accent colors (**Aurora**, **Cobalt**, **Iris**, **Crimson**, **Ember**, **Frost**) or any custom hex color you like.
+
+Change them anytime from **Thorch Tools → Overview** or the Bottom Deck **Theme** tile. Everything updates together automatically: KDE Plasma, Flatpak/GTK apps, the Bottom Deck, the on-screen keyboard, the matching flame wallpaper, and (if you tap **Sync LEDs**) your joystick RGB lights.
+
+## Installing Apps With Bazaar
+
+Open **Bazaar** from the Application Menu to browse and install desktop apps from **Flathub** — browsers, Discord, emulators, media players, code editors, and more. Apps installed through Bazaar are kept separate from core system files, so system updates and rollbacks never wipe your installed apps.
+
+## Plugging Into a TV or Monitor (Docked Mode)
+
+Connect an external monitor or TV over USB-C DisplayPort / HDMI and switch to docked display mode to sleep the handheld's built-in screens and drive the external screen cleanly.
+
+## Common Questions & Quick Fixes
+
+- **An app opened on the wrong screen**: Tap **Swap** on the Bottom Deck (or press **Select + Y** to swap screens, **Select + D-Pad Up/Down** to send the active window top or bottom).
+- **Want to save battery while watching a video or playing a game?** Turn off the bottom screen (and its touch panel) via the Bottom Deck or `thorch-screenctl bottom toggle`.
+- **Keyboard popped up on the top screen instead of the bottom**: Run `thorch-screenctl keyboard bottom` (or check the **Swap Screen** arrow button on the keyboard's utility row).
+
+<details>
+<summary>Prefer the terminal? (Display & theme commands)</summary>
 
 ```bash
-thorch-screenctl status                 # Inspect DSI-2, DSI-1, external DP-1, and vkbd state
-thorch-screenctl top on|off|toggle      # Control upper OLED panel (DSI-2)
-thorch-screenctl bottom on|off|toggle   # Disables/enables DSI-1 panel + bottom_touchscreen
-thorch-screenctl docked on|off|auto     # Promote external DP/HDMI, sleep internal panels
+# Control displays and keyboard screen
+thorch-screenctl status
+thorch-screenctl top on|off|toggle
+thorch-screenctl bottom on|off|toggle
+thorch-screenctl docked on|off|auto
 thorch-screenctl keyboard top|bottom|auto
-```
 
-To launch an application directly onto the bottom display:
-
-```bash
+# Launch an app directly on the bottom screen
 thorch-run-bottom <command> [args...]
-```
 
-Pre-configured global shortcuts (`thorch-action-{move-top,move-bottom,swap-window,toggle-bottom-screen}.desktop`) are stored in `kglobalshortcutsrc` and can be customized in **System Settings → Shortcuts**.
-
-## Themes & Dynamic Accents (`thorch-themectl`)
-
-Thorch ships a unified three-theme system that keeps Plasma, GTK3/GTK4, `xdg-desktop-portal`, the Bottom Shell, Thorch Tools, Firstboot, Plasma Keyboard, accent-matched Thorch Flame wallpapers, and joystick RGB LEDs in sync:
-
-| Theme ID | Name | Default Accent |
-| --- | --- | --- |
-| `slate-dark` | Thorch Slate Dark | Cobalt (`#4C82FB`) |
-| `paper-light` | Thorch Paper Light | Cobalt (`#4C82FB`) |
-| `oled-black` | Thorch OLED | Aurora (`#12B59A`) |
-
-Curated accents include **Aurora** (`#12B59A`), **Cobalt** (`#4C82FB`), **Iris** (`#8B6CF6`), **Crimson** (`#E54D6E`), **Ember** (`#E07838`), and **Frost** (`#7E90A8`), or you can supply any custom `#RRGGBB` hex value:
-
-```bash
-thorch-themectl status-json
-thorch-themectl set-theme slate-dark
-thorch-themectl set-theme oled-black --reset-accent
+# Switch themes or accent colors
+thorch-themectl set-theme slate-dark          # slate-dark | paper-light | oled-black
 thorch-themectl set-accent "#12B59A"
 thorch-themectl sync-rgb
 ```
 
-## Installing Desktop Apps (**Bazaar**)
-
-**Bazaar** is pre-installed with **Flathub** already configured so you can browse, install, and update Flatpak applications graphically. System Flatpaks live on the dedicated `@var-lib-flatpak` Btrfs subvolume so OS rollbacks preserve your installed apps.
+</details>

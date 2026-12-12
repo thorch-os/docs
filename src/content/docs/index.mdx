@@ -1,20 +1,21 @@
 ---
-title: Arch Linux ARM for the AYN Thor
-description: Arch Linux ARM for the AYN Thor — dual-screen KDE Plasma 6, Steam Deck Gaming Mode, and signed Btrfs OTA updates.
+title: Linux for the AYN Thor
+description: Turn your AYN Thor into a dual-screen Linux handheld and mini laptop with KDE Plasma, Steam Deck Gaming Mode, FEX, Proton, and safe one-click updates.
 template: splash
 editUrl: false
 lastUpdated: false
 hero:
-  title: Arch Linux ARM for the AYN Thor
-  tagline: Dual-screen KDE Plasma 6, Steam Deck Gaming Mode via FEX & Turnip, signed OTA updates with Btrfs snapshots, and direct OpenABL EFI boot on Qualcomm SM8550.
+  title: Linux for the AYN Thor
+  tagline: A dual-screen Arch Linux experience built specifically for the AYN Thor — with KDE Plasma desktop, Steam Deck Gaming Mode via FEX and Proton, and safe one-click updates.
   image:
-    file: ../../assets/thorch-hero.svg
-    alt: Thorch dual-screen clamshell emblem with wireframe flame
+    dark: ../../assets/screenshots/desktop-oled-ember.png
+    light: ../../assets/screenshots/desktop-paper-light.png
+    alt: Thorch running on the AYN Thor dual screens with KDE Plasma on the top display and the Thorch Bottom Deck on the bottom touchscreen
   actions:
-    - text: Get Started
+    - text: Install Thorch
       link: /getting-started/install/
       icon: right-arrow
-    - text: Download Nightly
+    - text: Download Image
       link: https://github.com/thorch-os/thorch/releases
       icon: external
       variant: secondary
@@ -24,50 +25,66 @@ hero:
       variant: minimal
 ---
 
+import { Image } from 'astro:assets';
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import steamShot from '../../assets/screenshots/steam-gaming-mode.png';
+import laptopShot from '../../assets/screenshots/laptop-mode-split.png';
 
-:::caution[Experimental Hardware Bring-Up]
-Thorch is an experimental Linux distribution for the **AYN Thor (QCS8550 / SM8550)** built on top of Arch Linux ARM, ROCKNIX SM8550 hardware enablement, and OpenABL. Always back up important data and your stock `abl_a`/`abl_b` partitions before flashing or repartitioning internal storage.
+:::caution[Early / Experimental Project]
+Thorch is actively developed community software for the **AYN Thor**. You can try it safely on a microSD card without touching Android — and if you choose to flash OpenABL or dual-boot on internal storage, always back up your important files and stock bootloader first.
 :::
 
-## Built for the Dual-Screen Clamshell
+## Designed Around Both Screens
 
 <CardGrid>
-  <Card title="Dual-Screen KDE Plasma 6" icon="laptop">
-    1080p120 OLED top display (`DSI-2`) paired with the 1240×1080 bottom touchscreen (`DSI-1`), running the native **Thorch Bottom Shell / Deck**, laptop trackpad & keyboard mode, and unified Slate Dark, Paper Light, and OLED Black themes.
+  <Card title="Dual-Screen Desktop & Bottom Deck" icon="laptop">
+    Run a full KDE Plasma desktop on the 1080p 120Hz OLED top screen while the bottom touchscreen becomes your control center for brightness, volume, quick toggles, app switching, and a split keyboard + trackpad laptop mode.
   </Card>
-  <Card title="Steam & PC Gaming on ARM64" icon="rocket">
-    Patched `thorch-mesa` (Freedreno/Turnip for Adreno A740), `thorch-gamescope`, SquashFS `thorch-fex`, and one-tap bootstrap for Steam Deck Gaming Mode at 1080p120, Community ARM64 Proton, and Heroic Games Launcher.
+  <Card title="Steam & PC Gaming Built In" icon="rocket">
+    Tap Steam or Heroic to set up PC gaming automatically using **FEX**, **Proton**, and **Turnip** Vulkan drivers. Play in 1080p 120Hz Steam Deck Gaming Mode on top while keeping the bottom screen ready for controls and stats.
   </Card>
-  <Card title="Signed OTA & Atomic Rollback" icon="approve-check-circle">
-    Layered GPG-signed Pacman repositories on `repo.thorch.org` backed by automatic Btrfs pre-update snapshots and power-loss-safe atomic rollback across both `/` and `/boot`.
+  <Card title="Controls That Just Make Sense" icon="setting">
+    Use the right stick as a smooth desktop mouse (with smart button snapping) and tap **R3** anytime to switch to Steam Deck Gamepad Mode — or let Gaming Mode switch automatically.
   </Card>
-  <Card title="First-Class Handheld Controls" icon="setting">
-    Seamless switching between **Controller Desktop Mouse** (with AT-SPI2 magnetic target assist) and Steam Deck **Gamepad Mode**, calibrated sticks, closed-loop 1300 mV LRA haptics, smart fan hysteresis, and WirePlumber Speaker EQ.
+  <Card title="Safe Updates & Instant Rollback" icon="approve-check-circle">
+    Update straight from **Thorch Tools**. Every update saves a Btrfs snapshot beforehand without touching your games, saves, or personal files, so you can undo a bad update in seconds.
   </Card>
 </CardGrid>
 
-## Explore the Documentation
+## See It Running on Real Hardware
+
+<div class="thorch-shot-grid">
+  <figure>
+    <Image src={steamShot} alt="Steam Deck Gaming Mode on the top AYN Thor screen with the Thorch Bottom Deck controls on the bottom touchscreen" />
+    <figcaption>Steam Deck Gaming Mode on the top screen with quick controls and live temps below.</figcaption>
+  </figure>
+  <figure>
+    <Image src={laptopShot} alt="Thorch Bottom Deck Laptop Mode showing a split touchscreen keyboard and multi-touch trackpad" />
+    <figcaption>Laptop Mode turns the bottom touchscreen into a split keyboard and glass trackpad.</figcaption>
+  </figure>
+</div>
+
+## Where to Start
 
 <CardGrid>
   <LinkCard
-    title="Install on MicroSD"
-    description="Flash a nightly image, set up OpenABL v1.3 safely, and walk through first-boot configuration."
+    title="1. Install on MicroSD"
+    description="Download the latest image, flash it with BalenaEtcher or Raspberry Pi Imager, and boot Thorch in minutes."
     href="/getting-started/install/"
   />
   <LinkCard
-    title="AYN Thor Hardware Status"
-    description="Full SM8550 hardware enablement matrix covering displays, GPU, audio, Wi-Fi, haptics, and suspend."
-    href="/devices/ayn-thor/"
-  />
-  <LinkCard
-    title="Dual Displays, Controls & Gaming"
-    description="Learn the Bottom Deck, hotkey chords, Controller Desktop Mouse, Steam Gaming Mode, and hardware tuning."
+    title="2. Dual Screens, Controls & Gaming"
+    description="Learn the Bottom Deck, hotkeys, Laptop Mode, themes, and how to get Steam and Heroic running."
     href="/guides/dual-screen-and-desktop/"
   />
   <LinkCard
-    title="OTA Updates & Snapshots"
-    description="Manage nightly/stable channels, inspect Btrfs snapshots, and recover cleanly from failed updates."
-    href="/system/ota-and-updates/"
+    title="3. Troubleshooting & FAQ"
+    description="Quick fixes for common boot, Wi-Fi, controller, display, and Steam issues."
+    href="/system/troubleshooting/"
+  />
+  <LinkCard
+    title="4. Join the Community on Discord"
+    description="Need help installing, want to share games that run great, or have feedback? Come hang out in Discord."
+    href="https://discord.gg/vbmkGaCxdC"
   />
 </CardGrid>

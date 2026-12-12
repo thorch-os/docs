@@ -1,81 +1,91 @@
 ---
-title: Gamepad, Mouse & Hotkeys
-description: Controller Desktop Mouse, Magnetic Mouse target assist, Steam Deck Gamepad Mode, stick calibration, and thorch-inputd chords.
+title: Controls, Mouse & Hotkeys
+description: How Desktop Mouse Mode, Steam Deck Gamepad Mode, stick calibration, smart button snapping, and hardware shortcuts work on Thorch.
 ---
 
-Thorch maps the AYN Thor's `rsinput` MCU (`axis-range = <1024>`) through **`thorch-inputplumber`** (`0.86.0`) and switches seamlessly between desktop navigation and full Steam Deck gamepad emulation.
+Because Thorch is both a desktop OS and a gaming handheld, your AYN Thor's built-in controls switch cleanly between **Desktop Mouse Mode** and **Gamepad Mode**.
 
-## Controller Modes (`thorch-mousectl`)
+## The Two Controller Modes
 
-### Desktop Mouse Mode (`thorch-desktop-mouse.yaml`)
+### 1. Desktop Mouse Mode *(default on the desktop)*
 
-Active on the desktop so you can drive Plasma comfortably with the built-in controls:
+Drives the desktop effortlessly without needing a physical mouse:
 
-| Control | Action |
+| Button / Stick | What It Does |
 | --- | --- |
-| **Right Stick** | Move cursor (enhanced by `thorch-magnetic-mouse`) |
-| **Left Stick** | Smooth inertial scrolling |
-| **D-Pad** | Arrow keys |
-| **R2 / A** | Left click |
-| **L2 / B** | Right click |
+| **Right Stick** | Move mouse cursor (with smart snapping onto buttons and links) |
+| **Left Stick** | Smooth scrolling (up/down/left/right) |
+| **R2** or **A** | Left click |
+| **L2** or **B** | Right click |
 | **X** | Middle click |
-| **L1 / R1** | Mouse wheel |
-| **R3** (or **Guide + R3**) | Toggle Desktop Mouse ↔ Gamepad Mode |
+| **D-Pad** | Arrow keys |
+| **L1 / R1** | Scroll wheel up / down |
+| **R3** *(click right stick)* | Switch between **Desktop Mouse** and **Gamepad Mode** |
 
-### Gamepad Mode (`thorch-gamepad.yaml`)
+### 2. Gamepad Mode *(Steam Deck layout)*
 
-Presents a full **Steam Deck (`deck-uhid`)** controller to games and Steam. Thorch switches into Gamepad Mode automatically whenever you launch Steam Deck Gaming Mode or the Gamepad Tester, and `thorch-kwin` reconciles controller file descriptor counts from `/proc/<pid>/fd` so stale Steam grips cannot disrupt desktop focus when returning to Plasma.
+Makes your Thor behave like a standard **Steam Deck controller** so games and Steam recognize every button automatically.
 
-## Magnetic Target Assist (`thorch-magnetic-mouse`)
+- **Automatic switching**: Launching **Steam Deck Gaming Mode** (or the Gamepad Tester) switches to Gamepad Mode for you automatically, then switches back when you return to the desktop.
+- **Manual switching**: Tap **R3** (or **Guide + R3**), or tap the **Mouse / Gamepad** tile on the Bottom Deck anytime!
 
-In Desktop Mouse Mode, the `thorch-magnetic-mouse` KWin plugin indexes clickable UI elements via AT-SPI2 to make stick pointer navigation feel crisp and effortless:
+:::tip[Game Not Seeing Your Controller?]
+If you launch a game from the desktop (like an emulator or Heroic game) and the right stick moves a mouse cursor instead of controlling the game, **click R3** (or **Guide + R3**) to switch into **Gamepad Mode**!
+:::
 
-- **Target Assist**: Gently slows and magnetizes the pointer onto buttons and links (`off` / `subtle` / `balanced` / `strong`).
-- **Anti-Drift Click Stabilization**: Prevents accidental pointer jitter while clicking.
-- **Dual-Screen Seam Portal**: Smooths pointer transitions across the top/bottom display boundary.
-- **Tactile LRA Feedback**: Subtle target-lock ticks and click release feedback on `/dev/input/thorch-haptics`.
+## Smart Cursor Snapping (Magnetic Mouse)
 
-Configure it visually in **Thorch Tools → Controller** or live via `thorch-magneticctl`:
+Using an analog stick to click tiny close buttons on a 1080p screen can be finicky — so Thorch includes **Magnetic Mouse** in Desktop Mouse Mode:
+
+- Gently slows down and snaps the pointer onto nearby buttons, tabs, and links
+- Holds the cursor steady as you press click so stick jitter doesn't miss targets
+- Smoothly crosses the seam between the top and bottom displays
+- Gives a subtle haptic tick when locking onto a button or clicking
+
+Customize strength (**Off**, **Subtle**, **Balanced**, **Strong**), scroll speed/direction, or haptics inside **Thorch Tools → Controller**.
+
+## Calibrating Sticks & Triggers
+
+If a joystick drifts slightly or your triggers don't register 100% pull:
+
+1. Open **Thorch Tools → Controller / Gamepad**.
+2. Launch **Gamepad Calibration** and follow the prompts to rotate both sticks and press both triggers.
+3. Your saved deadzones and limits automatically reload every time you boot.
+
+## Hardware Hotkey Cheat Sheet
+
+Volume Up and Volume Down work normally on their own, and unlock handy handheld shortcuts when held with a modifier button:
+
+| Shortcut | Action |
+| --- | --- |
+| **AYN Button** | Open / hide the **Bottom Deck** |
+| **Back** or **Home + A** *(in Steam)* | Open Steam's **`...` Quick Access Menu** |
+| **R3** or **Guide + R3** | Switch **Desktop Mouse ↔ Gamepad Mode** |
+| **Guide + Volume Up / Down** *(or D-Pad)* | Adjust volume or dual-screen brightness |
+| **Start + Volume Up / Down** | Toggle joystick RGB lights (`Battery` / `Off`) |
+| **Guide + Start + Volume Up / Down** | Toggle Wi-Fi on / off |
+| **Select + D-Pad Up / Down** | Move active window to Top or Bottom screen |
+| **Select + D-Pad Left / Right** | Snap active window Left or Right |
+| **Select + Y** | Swap windows between screens |
+| **Select + X** | Maximize / restore active window |
+| **Select + A** | Open / hide Bottom Deck |
+| **Select + B** | Show / hide On-Screen Keyboard |
+| **Select + L1** | Open Plasma Overview (all windows) |
+| **Select + R1** | Cycle to next window |
+
+<details>
+<summary>Prefer the terminal? (Calibration & Magnetic Mouse commands)</summary>
 
 ```bash
+# Interactive stick & trigger calibration
+sudo thorch-gamepad-calibration calibrate
+
+# Tune Magnetic Mouse live
 thorch-magneticctl status
 thorch-magneticctl preset balanced        # off | subtle | balanced | strong
 thorch-magneticctl on | off | toggle
-thorch-magneticctl halo on|off            # Visual snap outline halo
-thorch-magneticctl haptics on|off         # Target-lock LRA ticks
-thorch-magneticctl clicks on|off          # Release click haptics
-thorch-magneticctl stabilize on|off       # Anti-drift click stabilization
-thorch-magneticctl portal on|off          # Dual-screen seam portal
-thorch-magneticctl scroll on|off          # Smooth inertial Left Stick scroll
-thorch-magneticctl scroll invert on|off   # Natural/inverted scroll direction
+thorch-magneticctl haptics on|off
+thorch-magneticctl scroll invert on|off
 ```
 
-## Stick & Trigger Calibration
-
-If your sticks or triggers drift or don't reach full range, run the interactive calibration utility from **Thorch Tools → Gamepad** or a terminal:
-
-```bash
-sudo thorch-gamepad-calibration calibrate
-```
-
-`thorch-gamepad-calibration.service` automatically replays your saved deadzones and bounds on every boot before `inputplumber` starts.
-
-## Hardware Hotkey Reference (`thorch-inputd`)
-
-During normal presses, `gpio-keys` (`KEY_VOLUMEUP`) and `pmic_resin` (`KEY_VOLUMEDOWN`) remain ungrabbed so KDE Plasma handles native volume stepping and OSD symmetrically. `thorch-inputd` grabs them only while modifier chords are held:
-
-| Shortcut / Chord | Action |
-| --- | --- |
-| **AYN Button (`KEY_F24`)** | Toggle Bottom-Screen Control Center *(decoupled from `BTN_BACK` so `Back` and `Home + A` open Steam's `...` Quick Access Menu cleanly in Gamepad Mode)* |
-| **R3** or **Guide + R3** | Toggle Controller Desktop Mouse ↔ Gamepad Mode |
-| **Guide + Volume Up / Down** *(or D-Pad)* | Adjust volume / dual-panel brightness |
-| **Start + Volume Up / Down** | Cycle joystick RGB mode (`battery` / `off`) |
-| **Guide + Start + Volume Up / Down** | Toggle Wi-Fi radio |
-| **Select + D-Pad Up / Down** | Move active window to Top / Bottom display |
-| **Select + D-Pad Left / Right** | Snap active window Left / Right |
-| **Select + Y** | Swap windows between screens |
-| **Select + X** | Toggle maximize on active window |
-| **Select + A** | Toggle Bottom Shell |
-| **Select + B** | Toggle On-Screen Keyboard |
-| **Select + L1** | Toggle Plasma Overview |
-| **Select + R1** | Cycle active window |
+</details>

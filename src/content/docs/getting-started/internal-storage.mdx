@@ -1,49 +1,66 @@
 ---
-title: Internal Storage (UFS)
-description: Install Thorch from microSD onto the AYN Thor's internal UFS storage, with optional Android dual-boot.
+title: Install to Internal Storage
+description: Move Thorch from your microSD card onto the AYN Thor's fast internal storage while keeping Android as a dual-boot option.
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-Once you have booted Thorch from a microSD card and verified that OpenABL and your hardware behave as expected, you can migrate Thorch to the AYN Thor's internal UFS storage for significantly faster boot times, app launches, and shader caching.
+Once you've booted Thorch from a microSD card and made sure everything works smoothly, you can install it onto the AYN Thor's internal UFS storage.
 
-:::caution[Back Up Android & ABL First]
-Partitioning internal UFS storage carries inherent data-loss risk. Back up important Android files and keep an off-device copy of your stock `abl_a.img` / `abl_b.img` before resizing `userdata`.
+**Why move to internal storage?**
+- Noticeably faster boot times, app launches, and Steam shader loading
+- Frees up your microSD card slot to hold Steam games, emulators, and files
+- **Keeps Android intact** — you can dual-boot between Thorch and Android anytime via OpenABL
+
+:::caution[Back Up Before Repartitioning]
+Installing to internal storage resizes Android's user storage partition to make room for Linux. Before starting:
+1. Back up any important photos, saves, or files from Android.
+2. Make sure you have an **off-device copy** of your stock `abl_a.img` and `abl_b.img` backups.
+3. Plug your Thor into a charger (or make sure the battery is well charged).
 :::
 
-## Graphical or CLI Install
+## Installing With Thorch Tools (Recommended)
 
-You can run the internal installer either from **Thorch Tools** (`thorch-tools` — also linked on the final page of `thorch-firstboot`) or directly from a terminal on your microSD-booted Thorch system:
-
-```bash
-# Reuse existing Linux partitions or free space after userdata
-sudo thorch-install-internal
-
-# First-time dual-boot: shrink Android userdata to create Linux partitions
-sudo thorch-install-internal --create-from-userdata
-```
-
-## What `thorch-install-internal` Does
+Boot into Thorch from your microSD card, then:
 
 <Steps>
 
-1. **Validates Target Partitions**: Checks partition metadata and explicitly refuses mistakes targeting Android `system`, `vendor`, or `userdata` partitions.
-2. **Formats Boot & Root**: Creates a FAT32 boot partition (`THORCH`) and a root partition (`THORCH_ROOT`, formatted as **Btrfs** by default with `noatime,compress=zstd:1` and the standard [6-subvolume layout](/system/snapshots-and-rollback/)).
-3. **Copies the System**: Transfers `/` from the running microSD installation using `rsync`.
-4. **Configures Boot & Mounts**: Writes `PARTUUID=` entries to `/etc/fstab`, deploys the EFI-stub BLS boot entries and `/openabl/` kit, and runs `thorch-check-boot` to verify bootability.
+1. Open **Thorch Tools** from the taskbar or Application Menu (there's also a shortcut at the end of the Setup Wizard).
+2. Click **Internal Storage** in the left sidebar.
+3. Choose your install mode:
+   - **First-time dual-boot**: Shrinks Android's user storage to create dedicated Linux boot and root partitions.
+   - **Reinstall / Reuse existing Linux partitions**: Reuses Linux partitions you've already created.
+4. Follow the on-screen confirmation and wait for the copy and boot check to finish.
+5. Shut down, remove your microSD card, and power back on — Thorch will now boot straight from internal storage!
 
 </Steps>
 
-:::note[Bootloader Safety]
-`thorch-install-internal` **never flashes `abl_a` or `abl_b` automatically**. OpenABL management remains an explicit step via `thorch-update-abl`.
-:::
+### Built-In Safety Guards
 
-## Switching Between Internal & MicroSD Recovery
+- The installer verifies every target partition before formatting and **refuses to touch Android system, vendor, or active userdata partitions by mistake**.
+- It sets up the full **Btrfs snapshot layout** automatically so future updates are rollback-safe.
+- It **never flashes OpenABL automatically** during installation.
 
-Keep your Thorch microSD card handy even after moving to internal storage. If a bad configuration or experiment ever breaks your internal root, you can boot the microSD card and roll back your internal Btrfs installation directly:
+<details>
+<summary>Prefer the terminal? (Internal installer CLI)</summary>
+
+Run from a microSD-booted Thorch system:
 
 ```bash
-sudo thorch-rollback --internal --to <snapshot-id>
+# First-time dual-boot (resizes Android userdata to create Linux partitions)
+sudo thorch-install-internal --create-from-userdata
+
+# Reuse existing Linux partitions or free space after userdata
+sudo thorch-install-internal
 ```
 
-See [Btrfs Snapshots & Rollback](/system/snapshots-and-rollback/) for full details.
+</details>
+
+## Pro Tip: Keep Your Thorch MicroSD Card as a Rescue Kit
+
+Even after moving to internal storage, keeping your flashed Thorch microSD card in a drawer is great insurance. If you ever break your internal system while experimenting, you can boot the microSD card and roll back your internal installation to a previous snapshot in one command — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
+
+## Running Into Issues?
+
+- **Not enough free space to dual-boot?** Boot into Android first and clear out large downloads or unused games so there's comfortable headroom before shrinking Android storage.
+- **Need help before resizing partitions?** Drop by the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** and ask first — it's always faster to double-check than to restore a backup!

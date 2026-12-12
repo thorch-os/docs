@@ -1,96 +1,122 @@
 ---
-title: Troubleshooting & Recovery
-description: Diagnostics, debug reports, USB SSH access, boot verification, and recovery steps for Thorch.
+title: Troubleshooting & FAQ
+description: Quick, plain-English fixes for common boot, display, Wi-Fi, controller, Steam, and update issues on the AYN Thor.
 ---
 
-When something misbehaves on an experimental Linux handheld, collecting clean diagnostics and knowing your recovery levers saves hours of guesswork.
+Running into a snag? Most common issues on the AYN Thor have a quick fix right here — and if you're still stuck, jump into the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** and we'll help you sort it out.
 
-## Collecting a Debug Report
+---
 
-Thorch ships **`thorch-debug-report`** to gather system health, failed systemd units, Wi-Fi/firmware (`ath12k` / WCN7850), RGB LEDs, power supplies, touchscreen udev properties, filtered kernel logs, and recent journal output into a single text file:
+## Install & Boot Issues
 
+### Windows says "You need to format the disk" after flashing
+**Click Cancel!** That's completely normal. Thorch uses a Linux filesystem (Btrfs) that Windows doesn't recognize, so Windows always asks to format it right after flashing finishes.
+
+### My Thor boots straight into Android instead of Thorch
+1. Restart while **holding Volume Down** to open the **OpenABL** menu.
+2. Make sure **Boot mode** is set to **Linux** (and **Device model** is **AYN Thor**).
+3. If holding Volume Down never opens OpenABL, you haven't flashed OpenABL yet — see [OpenABL Setup](/getting-started/openabl/).
+
+### Stuck on a black screen when booting Linux
+- Wait at least **60–90 seconds** on the very first boot while Thorch expands to fill your SD card.
+- Check that your microSD card is seated firmly.
+- Make sure you **extracted the `.img.zst` archive** to a `.img` file before flashing (some flashers write compressed files incorrectly if not decompressed first).
+- Try another reputable microSD card — worn or fake cards are the #1 cause of failed SD boots.
+
+### How do I boot back into Android?
+Reboot while **holding Volume Down**, switch **Boot mode** in OpenABL to **Android**, and select **Start**.
+
+### What is the default password?
+There isn't one! For security, Thorch leaves the account locked until you choose your own password in the **Thorch Setup** wizard on first boot (username: `thorch`). If you skipped the wizard, open **Thorch Setup Wizard** from the Application Menu to finish it.
+
+---
+
+## Display & Touch Issues
+
+### An app or game opened on the wrong screen
+- Tap **Swap** on the **Bottom Deck**, or press **Select + Y** to swap windows between screens.
+- Use **Select + D-Pad Up / Down** to send the active window to the top or bottom display.
+
+### The bottom screen is blank or touch isn't responding
+You may have toggled the bottom display off to save battery. Tap the **AYN button**, or run:
 ```bash
-sudo thorch-debug-report
-# Writes /tmp/thorch-debug-report.txt (or pass a custom output path)
+thorch-screenctl bottom toggle
 ```
 
-:::caution[Review Logs Before Sharing]
-Never post reports containing private credentials, tokens, keys, `/etc/shadow`, or personal device secrets when opening GitHub issues or posting in Discord.
-:::
+### The on-screen keyboard appears on the top screen instead of the bottom
+Tap the **Swap Screen** arrow button in the keyboard's bottom row, or run `thorch-screenctl keyboard bottom`.
 
-## Boot Verification (`thorch-check-boot`)
+---
 
-If you suspect a missing kernel, DTB, or malformed BLS entry on `/boot`, run:
+## Controller & Input Issues
 
-```bash
-thorch-check-boot
-```
+### My controller moves a mouse cursor instead of controlling my game!
+You're still in **Desktop Mouse Mode**! Click **R3** (press down on the right thumbstick) or hold **Guide + R3** to switch into **Gamepad Mode** — or tap the **Mouse / Gamepad** tile on the Bottom Deck.
 
-To inspect your running OpenABL version and `abl_a`/`abl_b` slot hashes:
+### How do I open Steam's Quick Access Menu (`...`)?
+In Steam Gaming Mode, press **Back** or **Home + A**. The dedicated **AYN button** always opens/hides the Thorch Bottom Deck instead.
 
-```bash
-thorch-update-abl --status
-```
+### Sticks drift slightly or triggers don't hit 100%
+Open **Thorch Tools → Controller / Gamepad** and run **Gamepad Calibration** (or run `sudo thorch-gamepad-calibration calibrate`).
 
-## Accessing the Device Over USB (`10.66.0.1`)
+### I don't like the magnetic button snapping in Desktop Mouse Mode
+Open **Thorch Tools → Controller** to tone it down to **Subtle** or turn it **Off** completely.
 
-If Wi-Fi is unavailable or the desktop fails to start, plug your AYN Thor into a host computer via USB-C. Thorch brings up a USB CDC-NCM network gadget automatically:
+---
 
+## Wi-Fi, Audio & Hardware Issues
+
+### 5 GHz Wi-Fi networks don't show up or connect slowly
+Make sure your **timezone** is set accurately in System Settings (or the Setup Wizard) — Thorch uses your timezone to set the local wireless regulatory region so 5 GHz channels work properly.
+
+### The cooling fan turned completely off — is it broken?
+No! Thorch powers the fan completely off when the Thor is cool and idle to stay quiet and save battery. It spins up smoothly once temperatures rise.
+
+### My Thor powered itself off around 3% battery
+That's intentional brownout protection so your filesystem doesn't corrupt from a sudden voltage drop. Plug it in before hitting 3%.
+
+---
+
+## Steam & Gaming Issues
+
+### Steam is taking a few minutes on first launch (or got stuck)
+On the very first tap, Thorch downloads Steam, **FEX**, and community **Proton** builds over Wi-Fi — give it a few minutes with a steady connection. If it fails partway through, open **Thorch Tools → Apps & Gaming** and run **Repair Steam** (or `thorch-repair-steam-arm64`).
+
+### A Windows game won't start or crashes immediately
+In Steam, open the game's **Properties → Compatibility**, enable **Force the use of a specific Steam Play compatibility tool**, and test **Armada Proton**, **GE-Proton**, and **Proton CachyOS**.
+
+### My microSD card isn't showing up in Steam
+Unplug and reinsert the card, then go to **Steam → Settings → Storage → Add Drive** to add the mounted card as a Steam library.
+
+---
+
+## Update & Recovery Issues
+
+### My Thor won't boot after an update
+1. Reboot holding **Volume Down** and pick **`Thorch (previous kernel)`** in OpenABL.
+2. Once booted, open **Thorch Tools → Updates & Rollback** and roll back to your previous snapshot.
+3. If you're on internal storage and still can't boot, boot your Thorch microSD card and run `sudo thorch-rollback --internal --to <snapshot-id>` — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
+
+### Accessing your Thor without Wi-Fi (USB-C SSH)
+Plug your Thor into a computer over USB-C and SSH directly over the built-in USB network:
 ```bash
 ssh thorch@10.66.0.1
 ```
 
-*(Requires `sshd` enabled — default on — and a user password set during first boot.)*
+---
 
-## Common Issues & Recovery
+## Still Stuck? Ask the Community on Discord!
 
-### System Won't Boot After an Update
+The fastest way to get help is to post in the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** (or file a bug on [GitHub Issues](https://github.com/thorch-os/thorch/issues)).
 
-1. **Try the previous kernel from OpenABL**: Hold **Volume Down** at boot and select **`Thorch (previous kernel)`** in the BLS menu (backed by `/boot/Image.bak`).
-2. **Roll back from a running shell**:
-   ```bash
-   thorch-snapshots list
-   sudo thorch-rollback --to <snapshot-id>
-   ```
-3. **Repair an internal UFS install from microSD**: Boot your Thorch microSD card, then roll back your internal installation directly:
-   ```bash
-   sudo thorch-rollback --internal --to <snapshot-id>
-   ```
-
-### Bottom Screen or Touch Misbehaving
-
-Reset or toggle the bottom panel and touch routing:
+To help people diagnose your issue quickly, generate a diagnostic log first:
 
 ```bash
-thorch-screenctl status
-thorch-screenctl bottom toggle
+sudo thorch-debug-report
 ```
 
-### Controller Stuck in Wrong Mode or Drifting
+This creates `/tmp/thorch-debug-report.txt` with system, Wi-Fi, display, and boot logs.
 
-- Tap **R3** (or **Guide + R3**) to toggle between Desktop Mouse Mode and Gamepad Mode.
-- Re-calibrate deadzones and stick bounds:
-  ```bash
-  sudo thorch-gamepad-calibration calibrate
-  ```
-- Inspect Magnetic Mouse status or disable it temporarily:
-  ```bash
-  thorch-magneticctl status
-  thorch-magneticctl off
-  ```
-
-### Steam / FEX Fails to Launch
-
-Run the built-in repair helper to re-check the ARM64 Steam client, FEX SquashFS RootFS, and Proton installation:
-
-```bash
-thorch-repair-steam-arm64
-```
-
-### Reporting Bugs
-
-Open an issue on [github.com/thorch-os/thorch/issues](https://github.com/thorch-os/thorch/issues) or ask in [Thorch Discord](https://discord.gg/vbmkGaCxdC) with:
-
-- Image build date / git SHA (or `thorch-channel status` output)
-- Whether you are running from microSD or internal UFS storage
-- Minimal reproduction steps and relevant excerpts from `thorch-debug-report`
+:::caution[Quick Privacy Check Before Sharing]
+When posting logs in Discord or GitHub, skim them first and never share passwords, private keys, tokens, or personal credentials. Letting people know whether you're on **microSD or internal storage** and what you were doing right before the issue makes troubleshooting much faster!
+:::

@@ -1,94 +1,125 @@
 ---
 title: Install on MicroSD
-description: Download, flash, boot, and complete first-time setup of Thorch on a microSD card.
+description: Step-by-step guide to downloading, flashing, and booting Thorch on a microSD card from Windows, macOS, or Linux.
 ---
 
-import { Steps } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import { Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import firstbootShot from '../../../assets/screenshots/firstboot-wizard.png';
 
-Booting Thorch from a microSD card is the safest way to get started and leaves your internal Android installation untouched. Once running from microSD, you can optionally [install Thorch to internal UFS storage](/getting-started/internal-storage/).
+Installing Thorch onto a microSD card is the easiest and safest way to get started. It doesn't touch your internal Android installation, and once you're up and running, you can optionally [move Thorch to internal storage](/getting-started/internal-storage/) later.
 
-:::caution[Back Up Before Starting]
-Thorch is experimental bring-up software. Back up important data on your AYN Thor before modifying the bootloader (`abl_a`/`abl_b`) or partitioning internal storage.
+## What You Need
+
+- An **AYN Thor**
+- A good **microSD card** (32 GB or larger; a reputable **UHS-I / A2** card like SanDisk Extreme or Samsung EVO makes a noticeable difference in speed)
+- A computer (Windows, macOS, or Linux) with a microSD card reader
+- **OpenABL** installed on your Thor (if you haven't installed OpenABL yet, Step 2 below walks you straight through it using files already included on the Thorch SD card)
+
+:::caution[Back Up Your SD Card]
+Flashing Thorch erases everything currently on the microSD card. Make sure there's nothing important on it first.
 :::
 
-## Prerequisites
-
-- An **AYN Thor** (SM8550 / QCS8550)
-- A fast microSD card (UHS-I / A2 recommended; Thorch enables UHS-I SDR104)
-- A computer with a microSD card reader
-- **OpenABL v1.3** installed on the device (or ready to install from the `/openabl/` kit included on the Thorch boot partition — see the [OpenABL Bootloader guide](/getting-started/openabl/))
-
-## 1. Download & Flash to MicroSD
+## Step 1: Download & Flash the Image
 
 <Steps>
 
-1. **Download the latest nightly image** from [GitHub Releases](https://github.com/thorch-os/thorch/releases).
+1. **Download the latest release** from [GitHub Releases](https://github.com/thorch-os/thorch/releases).
 
-   Images are distributed as zstd-compressed raw disk images named `thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img.zst`.
+   Look for the file ending in `.img.zst` (for example, `thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img.zst`).
 
-2. **Decompress the image**:
+2. **Extract the `.img.zst` file** to get the raw `.img` file:
 
-   ```bash
-   zstd -d thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img.zst
-   ```
+   <Tabs>
+     <TabItem label="Windows">
+       Right-click the `.img.zst` file and extract it using [7-Zip](https://www.7-zip.org/) (v24.09+ supports `.zst` natively) or [PeaZip](https://peazip.github.io/).
+     </TabItem>
+     <TabItem label="macOS">
+       Extract it with [The Unarchiver](https://theunarchiver.com/) or [Keka](https://www.keka.io/), or in Terminal with `zstd -d thorch-*.img.zst`.
+     </TabItem>
+     <TabItem label="Linux">
+       ```bash
+       zstd -d thorch-arch-aarch64-nightly-*.img.zst
+       ```
+     </TabItem>
+   </Tabs>
 
-3. **Write the raw `.img` to your microSD card**:
+3. **Flash the `.img` file to your microSD card**:
 
-   From a Thorch source checkout on Linux, you can use `make write` (replace `/dev/sdX` with your card's block device):
+   <Tabs>
+     <TabItem label="Windows / macOS / Linux (GUI)">
+       1. Open **[Raspberry Pi Imager](https://www.raspberrypi.com/software/)**, **[BalenaEtcher](https://etcher.balena.io/)**, or **[Rufus](https://rufus.ie/)** (Windows).
+       2. Choose your extracted Thorch `.img` file (*in Raspberry Pi Imager: Choose OS → Use custom; skip OS customization prompts*).
+       3. Select your microSD card carefully and click **Flash / Write**.
+       4. Wait for writing and verification to finish, then safely eject the card.
+     </TabItem>
+     <TabItem label="Linux Terminal">
+       Replace `/dev/sdX` with your microSD card's device path (`lsblk` to double-check):
 
-   ```bash
-   make write DEVICE=/dev/sdX IMAGE=thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img
-   ```
+       ```bash
+       sudo dd if=thorch-arch-aarch64-nightly-*.img of=/dev/sdX bs=4M status=progress conv=fsync
+       ```
 
-   *(When flashing a local build, `IMAGE` defaults to `output/thorch-arch-aarch64.img`.)*
-
-   On Linux without a repo checkout, you can also use `dd` or a GUI image writer such as Raspberry Pi Imager / balenaEtcher:
-
-   ```bash
-   sudo dd if=thorch-arch-aarch64-nightly-YYYYMMDD-<sha>.img of=/dev/sdX bs=4M status=progress conv=fsync
-   ```
-
-4. **Verify the written card** (optional, when using a Thorch checkout):
-
-   ```bash
-   make check IMAGE=/dev/sdX
-   ```
+       *(If you have a local Thorch repo checkout, `make write DEVICE=/dev/sdX IMAGE=<file>.img` and `make check IMAGE=/dev/sdX` also work.)*
+     </TabItem>
+   </Tabs>
 
 </Steps>
 
-## 2. Ensure OpenABL v1.3 Is Installed
+:::tip["Windows says I need to format the disk!" — Click Cancel!]
+Right after flashing finishes, Windows (and sometimes macOS) will pop up a warning saying the drive is unreadable and asks to format it. **Click Cancel / Ignore.** This is completely normal — Thorch uses a Linux filesystem (Btrfs) that Windows can't read.
+:::
 
-Thorch boots directly via EFI-stub Boot Loader Specification (BLS) entries handled by **OpenABL v1.3**.
+## Step 2: Make Sure OpenABL Is Installed
 
-- If you have **not** installed OpenABL on your AYN Thor yet, follow the [OpenABL Bootloader guide](/getting-started/openabl/) to back up your stock `abl_a`/`abl_b` partitions and flash OpenABL using the `/openabl/` kit already staged on the FAT32 `THORCH` boot partition of your microSD card.
-- If you already have an older OpenABL release (`>= 1.2`) installed, you can boot Thorch and update cleanly in place using `thorch-update-abl`.
+To boot Linux instead of Android, your AYN Thor needs the **OpenABL** bootloader installed once.
 
-## 3. Boot Thorch
+- **Never installed OpenABL before?** Follow the [OpenABL Setup guide](/getting-started/openabl/) — the files you need are already sitting in the `openabl/` folder on the FAT32 `THORCH` partition of the SD card you just flashed!
+- **Already using OpenABL (from ROCKNIX, Armada, or Pocknix)?** You're ready to boot straight into Step 3! Once inside Thorch, you can check or update your OpenABL version anytime in **Thorch Tools → Bootloader**.
 
-1. Insert the flashed microSD card into your AYN Thor.
-2. Hold **Volume Down** while powering on to enter the OpenABL menu.
-3. Ensure **Boot mode** is set to **Linux** (and **Device model** is set to **AYN Thor** if prompted).
+## Step 3: Boot Into Thorch
+
+<Steps>
+
+1. Insert the microSD card into your AYN Thor.
+2. Power on (or reboot) while holding **Volume Down** to open the OpenABL menu.
+3. Make sure **Boot mode** is set to **Linux** (and **Device model** is set to **AYN Thor** if shown).
 4. Select **Start**.
 
-On first boot, `thorch-expand-root` automatically grows the Btrfs root partition to fill the rest of your microSD card online.
+</Steps>
 
-## 4. First Boot Setup Wizard
+The very first boot takes a few extra seconds while Thorch automatically expands to fill the rest of your microSD card.
 
-Because release images leave `thorch` and `root` locked with no baked-in password, first login opens the compact **`thorch-firstboot`** setup wizard:
+:::tip[Want to Switch Back to Android?]
+Just reboot while holding **Volume Down** to open OpenABL again, switch **Boot mode** back to **Android**, and select **Start**.
+:::
+
+## Step 4: First-Time Setup Wizard
+
+Thorch intentionally does **not** ship with a default password. On first login, the **Thorch Setup** wizard walks you through four quick screens:
+
+<Image src={firstbootShot} alt="Thorch Setup Wizard first screen showing Slate Dark, Paper Light, OLED Black themes and display brightness sliders" />
 
 <Steps>
 
-1. **Appearance & Brightness**: Pick your base theme (**Slate Dark**, **Paper Light**, or **OLED Black**), choose a curated or custom accent color, and adjust Top/Bottom panel brightness.
-2. **Wi-Fi**: Connect to your wireless network via NetworkManager.
-3. **Account, Hostname & Timezone**: Set the password for the `thorch` user (UID `1000`), choose a hostname, and select your timezone (which also configures the wireless regulatory domain automatically).
-4. **Boot Health & Optional Internal Install**: Reviews `thorch-check-boot` and OpenABL status, with a one-click handoff to **Thorch Tools** if you want to install to internal storage.
+1. **Theme & Brightness**: Choose **Slate Dark**, **Paper Light**, or **OLED Black**, pick an accent color, and set your top and bottom screen brightness.
+2. **Wi-Fi**: Connect to your wireless network.
+3. **Password, Device Name & Timezone**: Create your account password (username is `thorch`), pick a hostname, and set your timezone *(setting the right timezone also tunes Wi-Fi region settings so 5 GHz networks work reliably)*.
+4. **Boot Check & Optional Internal Install**: Confirms your boot setup is healthy and offers a shortcut to **Thorch Tools** if you want to install to internal storage later.
 
 </Steps>
 
-You can relaunch the wizard at any time from the Application Menu (**Thorch Setup Wizard**) or by running `thorch-firstboot`.
+You can rerun the wizard anytime from the Application Menu (**Thorch Setup Wizard**).
 
-## Next Steps
+## Running Into Trouble?
 
-- **Install Flatpak Apps**: Open **Bazaar** (pre-installed with Flathub pre-configured).
-- **Set Up Steam & Heroic**: Tap **Steam** or **Heroic** to trigger first-launch bootstrap — see [Steam, FEX, Heroic & Waydroid](/guides/gaming/).
-- **Move to Internal Storage**: Follow [Installing to Internal Storage](/getting-started/internal-storage/) for faster UFS storage performance and dual-booting alongside Android.
+- **Booted straight back into Android?** Hold **Volume Down** while powering on and make sure OpenABL is set to **Linux** (or confirm OpenABL is actually flashed).
+- **Black screen for more than 2 minutes?** Try reseating the microSD card or re-flashing with a different card — slow or counterfeit SD cards are the most common cause of failed first boots.
+- **Still stuck?** Check [Troubleshooting & FAQ](/system/troubleshooting/) or hop into the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** and we'll help you get booted!
+
+## What to Do Next
+
+- Learn your way around the [Dual Screens, Bottom Deck & Themes](/guides/dual-screen-and-desktop/)
+- Master the [Controller Mouse, Gamepad Mode & Hotkeys](/guides/controls-and-hotkeys/)
+- Set up [Steam, Heroic & Desktop Apps](/guides/gaming/)
+- Ready for faster speeds? [Install Thorch to Internal Storage](/getting-started/internal-storage/)

@@ -1,90 +1,83 @@
 ---
-title: Power, Thermals, Audio & USB
-description: Tune performance profiles, scx_lavd scheduler, fan curves, LRA haptics, Speaker EQ, suspend behavior, and USB networking.
+title: Performance, Battery & Hardware
+description: Tune performance profiles, fan curves, haptic feedback, joystick RGB lights, audio, sleep behavior, and USB networking on the AYN Thor.
 ---
 
-Hardware controls are accessible through **Thorch Tools**, the **Thorch Hardware** System Settings KCM (`kcm_thorch_hardware`), the Bottom Shell, and the `thorch-hardwarectl` CLI.
+You can adjust performance, cooling, lighting, and haptics anytime from **Thorch Tools**, **System Settings → Thorch Hardware**, or the **Bottom Deck**.
 
-## Performance Profiles & Scheduler (`thorch-hardwarectl`)
+![Thorch Hardware Settings showing Eco, Balanced, Performance, and Max performance profiles](../../../assets/screenshots/hardware-settings.png)
 
-Thorch ships four tuned performance presets (**`eco`**, **`balanced`**, **`performance`**, **`max`**) plus `custom` overrides for CPU/GPU clocks, governors, boost, and the `scx_lavd` (`sched_ext`) gaming scheduler:
+## Performance Profiles
 
-```bash
-# Inspect live settings
-thorch-hardwarectl status
-thorch-hardwarectl status-json
+Pick the preset that fits what you're doing — changes apply immediately and persist across reboots:
 
-# Switch performance preset
-sudo thorch-hardwarectl set profile balanced     # eco | balanced | performance | max | custom
+| Profile | Best For |
+| --- | --- |
+| **Eco** | Browsing, indie/2D games, maximum battery life, whisper-quiet fan |
+| **Balanced** *(default)* | Everyday desktop use and most emulation / light PC games |
+| **Performance** | Demanding 3D PC games and heavier emulation |
+| **Max** | Maximum unlocked performance when plugged in or benchmarking |
 
-# Toggle scx_lavd sched_ext scheduler vs regular CFS/EEVDF
-sudo thorch-hardwarectl set scheduler lavd       # lavd | regular
+Thorch also includes the **LAVD gaming scheduler**, which helps keep frame pacing smooth and responsive while gaming. You can toggle it on or off in **Thorch Hardware Settings**.
 
-# Tune CPU/GPU governors or underclock tiers
-sudo thorch-hardwarectl set cpu-underclock small # none | small | medium | large | custom
-sudo thorch-hardwarectl set cpu-boost on         # on | off
-sudo thorch-hardwarectl set cpu-governor performance
-sudo thorch-hardwarectl set gpu-governor simple_ondemand
-```
+## Fan Control
 
-## Fan Control (`thorch-fancontrol`)
+Choose between **Quiet**, **Moderate** *(default)*, **Aggressive**, or **Custom** fan curves in **Thorch Hardware Settings** or the **Bottom Deck → Fan** tile.
 
-`thorch-fancontrol` actively manages the AYN Thor's cooling fan with handheld acoustics and battery life in mind:
+- **Fan stops completely at idle — is that normal?** Yes! Thorch intentionally powers off the fan boost rail when the device is cool and idle to save battery and stay silent, and uses smooth temperature hysteresis so the fan doesn't constantly rev up and down.
+- **Charging while asleep**: The fan automatically runs at a gentle low speed if needed while charging in sleep mode to keep the battery cool.
 
-- **3 °C Downward Hysteresis**: Prevents rapid fan speed oscillation around thermal thresholds.
-- **Idle 5 V Boost Rail Shutoff**: Powers off the 5 V fan boost rail at idle (`pwm1_enable=3`) to save power and eliminate whine.
-- **Thermal Zone Filtering**: Excludes PMIC and battery thermal zones from CPU/GPU ramp spikes.
-- **Sleep-Charging Cooling**: Sets `pwm1_sleep_charging` (`THORCH_FAN_SLEEP_CHARGING_PWM=64`) to keep thermals safe while charging in suspend.
+## Haptic Feedback
 
-```bash
-sudo thorch-hardwarectl set fan-profile moderate   # quiet | moderate | aggressive | custom
-sudo thorch-hardwarectl set fan-sensor-mode max    # max | average
-```
+Thorch uses the AYN Thor's built-in vibration motor for crisp tactile feedback across the UI:
 
-## LRA Haptics (`pm8550b_hv_haptics`)
+- **Controls, Trackpad & Mouse Clicks**: Toggle on/off or pick **Light / Medium / Strong** in **Thorch Hardware Settings → Haptics** or the Bottom Deck **System** tab.
+- **Keyboard Typing Vibration**: Adjust or disable separately in **System Settings → Virtual Keyboard**.
 
-`/usr/lib/udev/rules.d/90-thorch-haptics.rules` exposes `/dev/input/thorch-haptics` (`qcom-hv-haptics`, 1300 mV LRA with active closed-loop braking) to the desktop session.
+## Joystick RGB Lights
 
-- **UI, Trackpad & Mouse Click Haptics**: Controlled via **Hardware Settings → Haptics**, Bottom Shell **System / Keyboard** settings, or CLI:
+In **Thorch Hardware Settings** (or the Bottom Deck **Stick LED** tile), set your thumbstick rings to:
+- **Battery**: Automatically reflects your battery level
+- **Static**: Any custom RGB color, or synced to your desktop theme accent via **Sync LEDs** in Thorch Tools
+- **Off**: Saves battery and keeps dark rooms glare-free
 
-  ```bash
-  sudo thorch-hardwarectl set haptics-clicks on       # on | off
-  sudo thorch-hardwarectl set haptics-strength medium # light | medium | strong
-  ```
+Quick shortcut anytime: hold **Start + Volume Up / Down** to cycle RGB between `Battery` and `Off`.
 
-- **Keyboard Tap Vibration**: Configured independently for both `thorch-plasma-keyboard` and the Bottom Shell Laptop keyboard inside **Keyboard Settings** (`kcm_plasmakeyboard`).
+## Speakers, Headphones & Bluetooth Audio
 
-## Joystick RGB LEDs
+Thorch applies custom speaker tuning specifically for the AYN Thor's internal speakers so they sound full and clear. Plugging in USB-C headphones or connecting Bluetooth earbuds switches automatically without affecting your external audio.
 
-Joystick LEDs support `off`, `battery` (live charge indicator), and `static` color modes, and can mirror your desktop accent color via `thorch-themectl sync-rgb`:
+## Sleep, Lid Sensor & Battery Protection
 
-```bash
-sudo thorch-hardwarectl set rgb-mode battery           # off | battery | static
-sudo thorch-hardwarectl set rgb-brightness 180         # 0..255
-sudo thorch-hardwarectl set rgb-color 76 130 251       # R G B
-```
+- **Clamshell Sleep**: Closing the lid puts Thorch to sleep and keeps it from waking up accidentally in a bag or pocket.
+- **Low-Battery Safety Shutdown**: Around **3% battery**, Thorch shuts itself down cleanly to prevent sudden power-loss brownouts and protect your files.
 
-## Speaker EQ & PipeWire Audio
+## Connecting to a PC Over USB (No Wi-Fi Needed)
 
-PipeWire loads an SM8550 biquad equalizer node (`thorch_speaker_eq`) defined in `91-thorch-speaker-eq.conf` as a **WirePlumber 0.5 Smart Filter** attached directly to the internal speaker sink.
+If you want fast file transfer or SSH terminal access — especially handy if Wi-Fi is unavailable — just plug a USB-C cable from your AYN Thor into your PC. Thorch creates a direct USB network connection automatically:
 
-Because `@DEFAULT_SINK@` stays bound to the real hardware sink, volume scaling remains 1:1 and plugging in USB-C audio or connecting Bluetooth headphones switches cleanly without leaving EQ applied to external devices.
-
-## Suspend (`s2idle`), Hall Lid & Low Battery
-
-- **Suspend Hooks**: `/usr/lib/systemd/system-sleep/thorch-{cpuidle-state1,usb-role}` manages `cpuidle/state1` and USB role state cleanly across `s2idle` suspend and resume.
-- **Hall Lid Sensor**: Kernel Hall lid wake gating prevents accidental wakes while the clamshell is closed.
-- **Brownout Protection**: UPower cleanly powers off the device at **`3%` battery** to prevent abrupt brownouts and filesystem corruption.
-
-## USB Networking (CDC-NCM)
-
-Connecting the AYN Thor to another computer over USB exposes a CDC-NCM Ethernet interface via `thorch-usb-gadget` / `thorch-usb-network`:
-
-- **Device IP**: `10.66.0.1`
-- **SSH Access**: Available once `sshd` is enabled and you have configured a password during first boot:
-
+- **Device address**: `10.66.0.1`
+- **SSH command** *(uses the password you created during first-boot setup)*:
   ```bash
   ssh thorch@10.66.0.1
   ```
 
-This provides fast, reliable terminal access for debugging, file transfer, or recovery even without Wi-Fi.
+<details>
+<summary>Prefer the terminal? (Hardware settings CLI)</summary>
+
+```bash
+# View current settings
+thorch-hardwarectl status
+
+# Switch profiles, scheduler, fan, RGB, or haptics
+sudo thorch-hardwarectl set profile balanced         # eco | balanced | performance | max | custom
+sudo thorch-hardwarectl set scheduler lavd           # lavd | regular
+sudo thorch-hardwarectl set fan-profile moderate     # quiet | moderate | aggressive | custom
+sudo thorch-hardwarectl set rgb-mode battery         # off | battery | static
+sudo thorch-hardwarectl set rgb-brightness 180       # 0..255
+sudo thorch-hardwarectl set rgb-color 76 130 251     # R G B
+sudo thorch-hardwarectl set haptics-clicks on        # on | off
+sudo thorch-hardwarectl set haptics-strength medium  # light | medium | strong
+```
+
+</details>
