@@ -2,6 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "thorch-docs",
   "compatibility_date": "2026-12-12",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "thorch.org",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

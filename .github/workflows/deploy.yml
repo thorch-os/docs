@@ -1,14 +1,9 @@
 name: Deploy to Cloudflare
 
-# Manual deploy workflow for Cloudflare Workers Static Assets ($0/mo static hosting).
-# If you prefer GitHub Actions deployments over Cloudflare's built-in Git integration,
-# add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in repository secrets and
-# uncomment the `push` trigger below.
-
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-  # push:
-  #   branches: [main]
 
 permissions:
   contents: read
@@ -19,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build & Deploy Static Assets
+    name: Build & Deploy Static Assets to thorch.org
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

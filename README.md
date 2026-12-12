@@ -17,32 +17,18 @@ npm run preview   # Preview the built static site from ./dist
 
 All documentation pages live as Markdown / MDX files under [`src/content/docs/`](src/content/docs/) and sidebar navigation is configured in [`astro.config.mjs`](astro.config.mjs).
 
-## Hosting on Cloudflare ($0 / month)
+## Hosting & Deployment on Cloudflare ($0 / month)
 
-Because this project outputs pure static files into `./dist` with no server runtime or Worker script (`wrangler.jsonc` declares `assets.directory` only, with no `main` entry), **every request is served directly as unmetered free static assets on Cloudflare's Free plan** ($0/month, unlimited static requests and bandwidth, global CDN, automatic HTTPS).
+Because this project outputs pure static files into `./dist` with no server runtime or Worker script ([`wrangler.jsonc`](wrangler.jsonc) declares `assets.directory` only, with no `main` entry and `workers_dev: false`), **every request is served directly as unmetered free static assets on Cloudflare's Free plan** ($0/month, unlimited static requests and bandwidth, global CDN, automatic HTTPS).
 
-### Option 1: Cloudflare Git Integration (Recommended — zero secrets to manage)
-
-1. In the Cloudflare Dashboard, go to **Workers & Pages → Create → Workers → Import a repository** (or **Pages → Connect to Git**).
-2. Select `thorch-os/docs` (private repositories are supported on the Free plan).
-3. Configure the build settings:
-   - **Build command**: `npm run build`
-   - **Deploy command** *(Workers Builds)*: `npx wrangler deploy` (uses [`wrangler.jsonc`](wrangler.jsonc))
-   - **Build output directory** *(if using Cloudflare Pages)*: `dist`
-4. Under **Settings → Domains & Routes**, add your custom domain `thorch.org` (and optionally redirect `www.thorch.org` → `thorch.org` via a Cloudflare Redirect Rule).
-
-Every push to `main` automatically rebuilds and publishes `thorch.org`, and every pull request gets an automatic preview URL.
-
-### Option 2: Deploy from CLI or GitHub Actions
-
-To deploy manually from your machine:
+- **Production site**: `https://thorch.org` (custom domain bound via [`wrangler.jsonc`](wrangler.jsonc); `www.thorch.org` redirects `301` to `https://thorch.org`)
+- **Automated deploys**: Every push to `main` builds, verifies links, and deploys `./dist` via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) using a narrowly scoped `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` stored in repository secrets.
+- **Manual deploy** *(optional)*:
 
 ```bash
 npx wrangler login
 npm run cf:deploy
 ```
-
-To deploy via GitHub Actions instead of Cloudflare's Git integration, add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to GitHub repository secrets and enable the `push` trigger in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## Project Layout
 
