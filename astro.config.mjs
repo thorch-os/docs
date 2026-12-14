@@ -47,6 +47,7 @@ export default defineConfig({
       },
       lastUpdated: true,
       sidebar: [
+        { label: 'Home', link: '/' },
         {
           label: 'Getting Started',
           items: [

@@ -108,17 +108,17 @@ if (image) {
       justify-content: center;
     }
 
-    @media (min-width: 50rem) {
+    @media (min-width: 64rem) {
       .hero {
         grid-template-columns: 6fr 5fr;
         gap: 3%;
-        padding-block: clamp(2rem, calc(1rem + 7vmin), 6rem);
+        padding-block: clamp(1.5rem, calc(1rem + 4vmin), 3.5rem);
       }
 
       .hero > img,
       .hero > .hero-html {
         order: 2;
-        width: min(100%, 28rem);
+        width: min(100%, 26rem);
       }
 
       .stack {

@@ -40,7 +40,12 @@
 }
 
 .hero {
-  padding-block: clamp(2rem, 4.5vw, 4rem);
+  padding-block: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+/* Give the hero homepage comfortable breathing room alongside the left sidebar */
+html[data-has-hero][data-has-sidebar]:not([data-has-toc]) {
+  --sl-content-width: 60rem;
 }
 
 .hero h1 {
