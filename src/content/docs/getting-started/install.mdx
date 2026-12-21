@@ -12,7 +12,7 @@ Installing Thorch onto a microSD card is the easiest and safest way to get start
 ## What You Need
 
 - An **AYN Thor**
-- A good **microSD card** (32 GB or larger; a reputable **UHS-I / A2** card like SanDisk Extreme or Samsung EVO makes a noticeable difference in speed)
+- A healthy **microSD card** (32 GB or larger; any reputable card will boot Thorch, though a faster **UHS-I / A2** card like SanDisk Extreme or Samsung EVO makes a noticeable difference in loading speed)
 - A computer (Windows, macOS, or Linux) with a microSD card reader
 - **OpenABL** installed on your Thor (if you haven't installed OpenABL yet, Step 2 below walks you straight through it using files already included on the Thorch SD card)
 
@@ -68,23 +68,28 @@ Flashing Thorch erases everything currently on the microSD card. Make sure there
 
 :::tip["Windows says I need to format the disk!" — Click Cancel!]
 Right after flashing finishes, Windows (and sometimes macOS) will pop up a warning saying the drive is unreadable and asks to format it. **Click Cancel / Ignore.** This is completely normal — Thorch uses a Linux filesystem (Btrfs) that Windows can't read.
+
+**Quick sanity check:** If you replug the card into your PC (after cancelling any format prompt), you should see a FAT32 **`THORCH`** drive containing `Image`, `dtbs/`, `loader/`, and `openabl/` at the root. If you only see a single `.img` file or nothing readable, re-extract the `.img.zst` archive and flash it again as a raw image.
 :::
 
 ## Step 2: Make Sure OpenABL Is Installed
 
 To boot Linux instead of Android, your AYN Thor needs the **OpenABL** bootloader installed once.
 
-- **Never installed OpenABL before?** Follow the [OpenABL Setup guide](/getting-started/openabl/) — the files you need are already sitting in the `openabl/` folder on the FAT32 `THORCH` partition of the SD card you just flashed!
-- **Already using OpenABL (from ROCKNIX, Armada, or Pocknix)?** You're ready to boot straight into Step 3! Once inside Thorch, you can check or update your OpenABL version anytime in **Thorch Tools → Bootloader**.
+- **Never installed OpenABL before?** Follow the [OpenABL Setup guide](/getting-started/openabl/) — the `openabl/` folder is already on your flashed microSD card and runs right through AYN's built-in **Thor settings → Run script as root** menu (no rooting required).
+- **Already using OpenABL (from ROCKNIX, Armada, or Pocknix)?** Confirm you're on **OpenABL** (holding **Volume Down** opens the OpenABL menu with a version badge such as `v1.3` in the top-right), not the older legacy ROCKNIX ABL — current Thorch images boot via OpenABL BLS and no longer ship GRUB. Once inside Thorch, you can check or update OpenABL anytime in **Thorch Tools → Bootloader**.
 
 ## Step 3: Boot Into Thorch
 
 <Steps>
 
 1. Insert the microSD card into your AYN Thor.
-2. Power on (or reboot) while holding **Volume Down** to open the OpenABL menu.
-3. Make sure **Boot mode** is set to **Linux** (and **Device model** is set to **AYN Thor** if shown).
-4. Select **Start**.
+2. Power on (or reboot) while holding **Volume Down (`Vol -`)** to open the OpenABL menu.
+3. Use **`Vol -` / `Vol +`** to navigate and **Power** to select:
+   - Set **Boot mode** to **Linux**.
+   - Open **Device model** and pick **AYN Thor** (if not already set).
+   - Check **Boot source**: leave on **Auto**, or switch to **SD card** if you already have ROCKNIX or another Linux OS on internal storage *(**Auto** tries internal storage first)*.
+4. Highlight **Start** and press **Power**.
 
 </Steps>
 
@@ -113,6 +118,7 @@ You can rerun the wizard anytime from the Application Menu (**Thorch Setup Wizar
 
 ## Running Into Trouble?
 
+- **OpenABL says "no bootable image was found" or "No device trees found"?** Set **Boot source** to **SD card** in OpenABL and confirm on a PC that the card shows a `THORCH` partition with `Image`, `dtbs/`, `loader/`, and `openabl/` at its root (you do not need to manually add `.dtb` files). See [Troubleshooting & FAQ](/system/troubleshooting/) for the full checklist.
 - **Booted straight back into Android?** Hold **Volume Down** while powering on and make sure OpenABL is set to **Linux** (or confirm OpenABL is actually flashed).
 - **Black screen for more than 2 minutes?** Try reseating the microSD card or re-flashing with a different card — slow or counterfeit SD cards are the most common cause of failed first boots.
 - **Still stuck?** Check [Troubleshooting & FAQ](/system/troubleshooting/) or hop into the **[Thorch Discord](https://discord.gg/vbmkGaCxdC)** and we'll help you get booted!

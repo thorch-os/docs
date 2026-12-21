@@ -38,7 +38,7 @@ You don't even need a PC to recover:
 
 If your internal installation won't boot at all:
 
-1. Boot your AYN Thor from your **Thorch microSD card**.
+1. Boot your AYN Thor from your **Thorch microSD card** *(hold **Volume Down** at boot and set **Boot source** to **SD card** in OpenABL so it doesn't try the broken internal install first)*.
 2. Open a terminal and roll back your internal installation directly:
    ```bash
    sudo thorch-rollback --internal --to <snapshot-id>

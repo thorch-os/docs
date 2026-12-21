@@ -19,6 +19,16 @@ Installing to internal storage resizes Android's user storage partition to make 
 3. Plug your Thor into a charger (or make sure the battery is well charged).
 :::
 
+<details>
+<summary>New to Android? How to back up your Android data to a PC or external drive</summary>
+
+Android's `userdata` partition is file-based encrypted, so dumping the raw partition is not a portable backup. Instead, copy your data from inside Android:
+
+- **ROMs, emulator saves, photos, and downloads**: Connect your Thor to a PC over USB (choose **File Transfer / MTP** on the Android USB notification) and copy folders off Internal Storage, use `adb pull`, or plug in an external USB-C drive and copy files with Android's **Files** app.
+- **Android apps and app data**: Enable Android's built-in cloud backup, or use a backup tool such as **Neo Backup** or **Swift Backup** if your Android install is rooted.
+
+</details>
+
 ## Installing With Thorch Tools (Recommended)
 
 Boot into Thorch from your microSD card, then:

@@ -28,7 +28,7 @@ You can also choose between a **rolling** Arch Linux ARM base (latest upstream p
 ## Common Update Questions
 
 - **"Snapshot skipped" or low space warning?** Thorch needs at least **1 GB of free space** on the root partition to create an automatic pre-update snapshot. Clear out large unused downloads or old files if you're running tight on space.
-- **Can I still use `pacman -Syu`?** Yes! Thorch's update repositories are integrated directly with Pacman, and automatic pre-update snapshots trigger on normal `pacman` upgrades too.
+- **Can I still use `pacman -Syu`?** Yes, on current OpenABL / OTA Thorch builds (Dec 2026+): Thorch's update repositories are integrated directly with Pacman, and automatic pre-update snapshots trigger on normal `pacman` upgrades too. *(If you are still on an older pre-OTA legacy build, do **not** run `pacman -Syu` — flash the latest release image instead.)*
 - **An update broke something — what do I do?** You can undo it in seconds — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
 
 <details>

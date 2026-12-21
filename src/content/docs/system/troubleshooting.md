@@ -13,9 +13,16 @@ Running into a snag? Most common issues on the AYN Thor have a quick fix right h
 **Click Cancel!** That's completely normal. Thorch uses a Linux filesystem (Btrfs) that Windows doesn't recognize, so Windows always asks to format it right after flashing finishes.
 
 ### My Thor boots straight into Android instead of Thorch
-1. Restart while **holding Volume Down** to open the **OpenABL** menu.
-2. Make sure **Boot mode** is set to **Linux** (and **Device model** is **AYN Thor**).
-3. If holding Volume Down never opens OpenABL, you haven't flashed OpenABL yet — see [OpenABL Setup](/getting-started/openabl/).
+1. Restart while **holding Volume Down (`Vol -`)** to open the **OpenABL** menu.
+2. Make sure **Boot mode** is set to **Linux**, **Device model** is **AYN Thor**, and **Boot source** matches where Thorch is installed (**SD card** or **Auto**).
+3. If holding Volume Down never opens OpenABL, you haven't flashed OpenABL yet (or an Android OTA overwrote it back to stock) — see [OpenABL Setup](/getting-started/openabl/).
+
+### OpenABL says "no bootable image was found" or "No device trees found"
+1. **Check `Boot source` in OpenABL**: Set **Boot source** to **`SD card`** when booting a Thorch microSD card. If you previously installed ROCKNIX or another Linux OS on internal storage, **`Auto`** tries internal storage first and **`Internal` / `USB`** ignores the microSD card completely.
+2. **Verify the flashed microSD card on a PC**: Plug the card into your computer (click **Cancel** on any Windows format prompt) and confirm you see a FAT32 **`THORCH`** partition containing `Image`, `dtbs/`, `loader/`, and `openabl/` at its root. If you only see a `.img` / `.img.zst` file or nothing readable, extract the `.img.zst` archive first and re-flash it as a raw image.
+3. **Do not manually add `.dtb` files or downgrade OpenABL**: Thorch already ships all SM8550 device trees in `/dtbs/`. Seeing **"No device trees found"** means OpenABL isn't seeing the `THORCH` partition at all (wrong `Boot source`, bad flash, or an unreadable card). Stay on **OpenABL `v1.3`** — downgrading to `v1.2` won't help and `v1.3` improves SD card detection retries.
+4. **Make sure you have OpenABL, not legacy ROCKNIX ABL**: Current Thorch releases boot via OpenABL BLS (`/loader/entries/thorch.conf`) and no longer ship GRUB. Hold **Volume Down** on boot and confirm the OpenABL menu appears with a version badge (such as `v1.3`); if not, follow [OpenABL Setup](/getting-started/openabl/).
+5. **Reseat / test another card or pull the pre-boot log**: Any healthy microSD card will boot Thorch (UHS-I / A2 cards are for speed, not required just to boot), though worn or counterfeit cards can fail detection. On OpenABL `v1.3`, you can also connect your Thor over USB-C while in the OpenABL menu and run `fastboot oem log` from a PC to capture the exact scan log for Discord.
 
 ### Stuck on a black screen when booting Linux
 - Wait at least **60–90 seconds** on the very first boot while Thorch expands to fill your SD card.
@@ -101,7 +108,12 @@ Unplug and reinsert the card, then go to **Steam → Settings → Storage → Ad
 ### My Thor won't boot after an update
 1. Reboot holding **Volume Down** and pick **`Thorch (previous kernel)`** in OpenABL.
 2. Once booted, open **Thorch Tools → Updates & Rollback** and roll back to your previous snapshot.
-3. If you're on internal storage and still can't boot, boot your Thorch microSD card and run `sudo thorch-rollback --internal --to <snapshot-id>` — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
+3. If you're on internal storage and still can't boot, boot your Thorch microSD card (set **Boot source** to **SD card** in OpenABL if needed) and run `sudo thorch-rollback --internal --to <snapshot-id>` — see [Snapshots & Rollback](/system/snapshots-and-rollback/).
+
+### My internal Thorch install is broken (or on an older pre-snapshot build) — can I repair it without wiping Android?
+Yes! Boot your Thor from a **Thorch microSD card** (in OpenABL, set **Boot source** to **SD card** so it doesn't try the broken internal install first):
+- **If you have a working snapshot**: run `sudo thorch-rollback --internal --to <snapshot-id>` to roll back without losing `/home`.
+- **If you need a clean reinstall (or are upgrading from an older pre-OTA build)**: open **Thorch Tools → Internal Storage** and choose **Reinstall / Reuse existing Linux partitions** (or run `sudo thorch-install-internal`). This replaces only the Linux partitions and leaves Android untouched.
 
 ### Accessing your Thor without Wi-Fi (USB-C SSH)
 Plug your Thor into a computer over USB-C and SSH directly over the built-in USB network:
@@ -122,6 +134,8 @@ sudo thorch-debug-report
 ```
 
 This creates `/tmp/thorch-debug-report.txt` with system, Wi-Fi, display, and boot logs.
+
+If your Thor won't boot into Thorch yet, connect it to a PC over USB-C while in the **OpenABL `v1.3`** menu and run `fastboot oem log` to capture the bootloader scan log instead.
 
 :::caution[Quick Privacy Check Before Sharing]
 When posting logs in Discord or GitHub, skim them first and never share passwords, private keys, tokens, or personal credentials. Letting people know whether you're on **microSD or internal storage** and what you were doing right before the issue makes troubleshooting much faster!
