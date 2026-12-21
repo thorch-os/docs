@@ -84,7 +84,6 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: 'Building from Source', slug: 'development/building' },
-            { label: 'Repository & Key Operations', slug: 'development/repo-operations' },
             { label: 'Contributing & Security', slug: 'development/contributing' },
           ],
         },
