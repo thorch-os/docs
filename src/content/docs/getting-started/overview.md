@@ -19,11 +19,11 @@ Under the hood, Thorch is based on **Arch Linux ARM**, builds on **ROCKNIX** har
 
 ## MicroSD vs. Internal Storage: Where Should I Start?
 
-Always start with a **microSD card** first. It takes just a few minutes, lets you test everything safely, and leaves your internal Android setup completely untouched.
+Always start with a **microSD card** first. Both options require flashing **[OpenABL](/getting-started/openabl/)** once so your Thor can boot Linux, and booting from microSD keeps your Android OS and internal storage partitions completely untouched.
 
 | Option | Best For | Speed | Keeps Android? |
 | --- | --- | --- | --- |
-| **MicroSD Card** | Trying Thorch safely, keeping Android untouched, or keeping a recovery card | Good (fast A2 / UHS-I card recommended) | Yes — 100% untouched |
+| **MicroSD Card** | Trying Thorch safely, keeping Android storage untouched, or keeping a recovery card | Good (fast A2 / UHS-I card recommended) | Yes — Android partitions untouched *(OpenABL required once)* |
 | **Internal Storage (UFS)** | Daily driving Thorch, faster boot/app loads, and freeing up the SD slot for games | Fastest | Yes — dual-boots alongside Android |
 
 Once you're booted from microSD and happy with how it runs, you can move Thorch to internal storage anytime right from **Thorch Tools**.
