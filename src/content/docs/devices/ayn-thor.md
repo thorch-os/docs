@@ -19,7 +19,7 @@ The **AYN Thor** (Snapdragon 8 Gen 2 / QCS8550, Adreno 740 GPU) is Thorch's prim
 | **MicroSD Card Slot** | <span class="thorch-badge thorch-badge--ok">Working</span> | High-speed UHS-I (SDR104); auto-mounts for Steam game libraries |
 | **Cooling Fan** | <span class="thorch-badge thorch-badge--ok">Working</span> | Quiet/Moderate/Aggressive curves, silent idle shutoff, safe sleep-charging cooling |
 | **Haptics / Vibration** | <span class="thorch-badge thorch-badge--ok">Working</span> | Crisp haptic feedback for UI clicks, trackpad, mouse snapping, and keyboard taps |
-| **Joystick RGB Rings** | <span class="thorch-badge thorch-badge--ok">Working</span> | Battery status, static custom colors, theme accent sync, or off |
+| **Joystick RGB Rings** | <span class="thorch-badge thorch-badge--ok">Working</span> | Battery status, static colors, 8-zone gradients, low-CPU effects (`breathing`, `rainbow`, `wave`, `spiral`), theme accent sync, or off ([RGB guide](/guides/rgb-lighting/)) |
 | **Sleep & Clamshell Lid** | <span class="thorch-badge thorch-badge--ok">Working</span> | Suspend/resume with lid wake protection and safe 3% low-battery shutdown |
 | **USB Networking (to PC)** | <span class="thorch-badge thorch-badge--ok">Working</span> | Direct USB-C Ethernet at `10.66.0.1` for fast SSH and file transfers |
 

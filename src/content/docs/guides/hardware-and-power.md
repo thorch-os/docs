@@ -36,12 +36,14 @@ Thorch uses the AYN Thor's built-in vibration motor for crisp tactile feedback a
 
 ## Joystick RGB Lights
 
-In **Thorch Hardware Settings** (or the Bottom Deck **Stick LED** tile), set your thumbstick rings to:
-- **Battery**: Automatically reflects your battery level
+In **Thorch Hardware Settings**, the Bottom Deck **Stick LED** tile, or via `thorch-hardwarectl`, set your 8-zone thumbstick rings to:
+- **Battery**: Automatically reflects your battery level and charging status
 - **Static**: Any custom RGB color, or synced to your desktop theme accent via **Sync LEDs** in Thorch Tools
+- **Gradient**: 4-stop linear gradient across both 4-zone stick rings (`thorch-hardwarectl set rgb-gradient`)
+- **Effect**: Low-CPU animated effects — `breathing`, `rainbow`, `wave`, or `spiral` (`thorch-hardwarectl set rgb-effect`)
 - **Off**: Saves battery and keeps dark rooms glare-free
 
-Quick shortcut anytime: hold **Start + Volume Up / Down** to cycle RGB between `Battery` and `Off`.
+Quick shortcut anytime: hold **Start + Volume Up / Down** to cycle RGB between `Battery` and `Off`. See the full [Joystick RGB & Effects guide](/guides/rgb-lighting/) for gradient presets, animation options, and configuration keys.
 
 ## Speakers, Headphones & Bluetooth Audio
 
@@ -73,9 +75,11 @@ thorch-hardwarectl status
 sudo thorch-hardwarectl set profile balanced         # eco | balanced | performance | max | custom
 sudo thorch-hardwarectl set scheduler lavd           # lavd | regular
 sudo thorch-hardwarectl set fan-profile moderate     # quiet | moderate | aggressive | custom
-sudo thorch-hardwarectl set rgb-mode battery         # off | battery | static
+sudo thorch-hardwarectl set rgb-mode battery         # off | battery | static | gradient | effect
 sudo thorch-hardwarectl set rgb-brightness 180       # 0..255
 sudo thorch-hardwarectl set rgb-color 76 130 251     # R G B
+sudo thorch-hardwarectl set rgb-gradient 0 128 255 255 0 128  # R1 G1 B1 R2 G2 B2
+sudo thorch-hardwarectl set rgb-effect rainbow 6     # breathing | rainbow | wave | spiral [1..10]
 sudo thorch-hardwarectl set haptics-clicks on        # on | off
 sudo thorch-hardwarectl set haptics-strength medium  # light | medium | strong
 ```

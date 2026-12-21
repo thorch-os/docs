@@ -64,6 +64,7 @@ export default defineConfig({
             { label: 'Controls, Mouse & Hotkeys', slug: 'guides/controls-and-hotkeys' },
             { label: 'Steam, Games & Apps', slug: 'guides/gaming' },
             { label: 'Performance, Battery & Hardware', slug: 'guides/hardware-and-power' },
+            { label: 'Joystick RGB & Effects', slug: 'guides/rgb-lighting' },
           ],
         },
         {
