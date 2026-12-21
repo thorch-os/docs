@@ -62,6 +62,12 @@ Open **Thorch Tools → Controller / Gamepad** and run **Gamepad Calibration** (
 ### I don't like the magnetic button snapping in Desktop Mouse Mode
 Open **Thorch Tools → Controller** to tone it down to **Subtle** or turn it **Off** completely.
 
+### Gamepad calibration fails or Desktop Mouse controls feel different after enabling Direct Mode
+In opt-in **Direct Controller Mode** (`thorch-direct-input on`), InputPlumber is masked:
+- Desktop Mouse falls back to `thorch-inputd` (Left Stick cursor, Right Stick scroll, **Guide + R3** toggle) and pauses automatically while Steam or another app holds a gamepad/hidraw device.
+- Interactive calibration currently requires InputPlumber — run `sudo thorch-direct-input off`, calibrate, then run `sudo thorch-direct-input on` again.
+- If you booted an older kernel without patch `1312` (such as `Thorch (previous kernel)`), `sudo thorch-direct-input off` still restores InputPlumber cleanly. See [InputPlumber & Direct Mode](/guides/input-modes/).
+
 ---
 
 ## Wi-Fi, Audio & Hardware Issues

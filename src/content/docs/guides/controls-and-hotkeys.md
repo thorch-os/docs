@@ -5,6 +5,8 @@ description: How Desktop Mouse Mode, Steam Deck Gamepad Mode, stick calibration,
 
 Because Thorch is both a desktop OS and a gaming handheld, your AYN Thor's built-in controls switch cleanly between **Desktop Mouse Mode** and **Gamepad Mode**.
 
+By default, controls are routed through **InputPlumber** for seamless Desktop Mouse + Steam Deck Gamepad switching. For minimum controller latency, Thorch also includes an opt-in **Direct Controller Mode** (`sudo thorch-direct-input on`) that bypasses InputPlumber so games read the kernel gamepad directly — see [InputPlumber & Direct Mode](/guides/input-modes/) for a full comparison and tradeoffs.
+
 ## The Two Controller Modes
 
 ### 1. Desktop Mouse Mode *(default on the desktop)*
@@ -50,7 +52,7 @@ If a joystick drifts slightly or your triggers don't register 100% pull:
 
 1. Open **Thorch Tools → Controller / Gamepad**.
 2. Launch **Gamepad Calibration** and follow the prompts to rotate both sticks and press both triggers.
-3. Your saved deadzones and limits automatically reload every time you boot.
+3. Your saved deadzones and limits automatically reload every time you boot (in both InputPlumber and Direct Controller Mode; if you use Direct Mode, switch back with `sudo thorch-direct-input off` before re-calibrating).
 
 ## Hardware Hotkey Cheat Sheet
 
@@ -74,9 +76,14 @@ Volume Up and Volume Down work normally on their own, and unlock handy handheld 
 | **Select + R1** | Cycle to next window |
 
 <details>
-<summary>Prefer the terminal? (Calibration & Magnetic Mouse commands)</summary>
+<summary>Prefer the terminal? (Direct Mode, Calibration & Magnetic Mouse commands)</summary>
 
 ```bash
+# Switch between default InputPlumber Mode and opt-in Direct Controller Mode
+thorch-direct-input status
+sudo thorch-direct-input on
+sudo thorch-direct-input off
+
 # Interactive stick & trigger calibration
 sudo thorch-gamepad-calibration calibrate
 

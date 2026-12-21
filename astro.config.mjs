@@ -62,6 +62,7 @@ export default defineConfig({
           items: [
             { label: 'Dual Screens, Deck & Themes', slug: 'guides/dual-screen-and-desktop' },
             { label: 'Controls, Mouse & Hotkeys', slug: 'guides/controls-and-hotkeys' },
+            { label: 'InputPlumber & Direct Mode', slug: 'guides/input-modes' },
             { label: 'Steam, Games & Apps', slug: 'guides/gaming' },
             { label: 'Performance, Battery & Hardware', slug: 'guides/hardware-and-power' },
             { label: 'Joystick RGB & Effects', slug: 'guides/rgb-lighting' },

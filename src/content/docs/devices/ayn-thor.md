@@ -13,7 +13,7 @@ The **AYN Thor** (Snapdragon 8 Gen 2 / QCS8550, Adreno 740 GPU) is Thorch's prim
 | **Bottom Touchscreen** | <span class="thorch-badge thorch-badge--ok">Working</span> | Full multi-touch, color-matched brightness, can be toggled off to save battery |
 | **External Display (USB-C / HDMI)** | <span class="thorch-badge thorch-badge--ok">Working</span> | Docked mode sleeps internal screens and drives external monitors or TVs |
 | **GPU & Vulkan Gaming** | <span class="thorch-badge thorch-badge--ok">Working</span> | Adreno 740 accelerated via open-source Freedreno & Turnip Vulkan drivers |
-| **Built-In Controls & Sticks** | <span class="thorch-badge thorch-badge--ok">Working</span> | Desktop Mouse + Steam Deck Gamepad Mode + built-in stick/trigger calibration |
+| **Built-In Controls & Sticks** | <span class="thorch-badge thorch-badge--ok">Working</span> | ~220 Hz MCU gamepad stream, InputPlumber Desktop Mouse + Steam Deck Gamepad Mode, opt-in low-latency Direct Controller Mode, and stick/trigger calibration ([Input guide](/guides/input-modes/)) |
 | **Speakers, USB-C & Bluetooth Audio** | <span class="thorch-badge thorch-badge--ok">Working</span> | Custom-tuned internal speakers with automatic Bluetooth/USB headphone switching |
 | **Wi-Fi & Bluetooth** | <span class="thorch-badge thorch-badge--ok">Working</span> | Fast Wi-Fi + Bluetooth controllers/audio (region auto-configured from timezone) |
 | **MicroSD Card Slot** | <span class="thorch-badge thorch-badge--ok">Working</span> | High-speed UHS-I (SDR104); auto-mounts for Steam game libraries |
